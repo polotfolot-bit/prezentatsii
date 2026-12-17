@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чому дзеркало міняє право і ліво, а верх і низ — ні?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1c1d1f; --ink:#ecebe7; --ink2:#bdbcb7; --mute:#8b8a85; --line:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.035); --card-b:rgba(255,255,255,.08);
+  --acc:#ff7043;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Golos Text","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+  --soft:cubic-bezier(.16,1,.3,1); --inout:cubic-bezier(.65,0,.35,1);
+  --mx:0; --my:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1300px 850px at 50% -25%,#34353a 0%,rgba(52,53,58,0) 62%),
+             radial-gradient(900px 700px at 105% 115%,#111214 0%,rgba(17,18,20,0) 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1))}
+
+/* the mirror line */
+.axis{position:absolute;left:799px;top:0;bottom:0;width:2px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent,#5d5e62 12%,#e9e9ea 30%,#6b6c70 50%,#f2f2f2 70%,#5d5e62 88%,transparent);
+  background-size:100% 220%;animation:shine 9s ease-in-out infinite alternate;transition:opacity 1.2s var(--inout)}
+@keyframes shine{to{background-position:0 100%}}
+body[data-axis="off"] .axis{opacity:0}
+
+/* slides open from the mirror line */
+.slide{position:absolute;inset:0;padding:80px 100px;opacity:0;pointer-events:none;
+  clip-path:inset(0 50% 0 50%);transition:clip-path 1.6s var(--inout),opacity 1s var(--inout)}
+.slide.active{opacity:1;clip-path:inset(0 0 0 0);pointer-events:auto}
+.r{opacity:0;transform:translateY(26px);filter:blur(8px);
+  transition:opacity 1.3s var(--soft),transform 1.5s var(--soft),filter 1.3s var(--soft)}
+.r.from-l{transform:translateX(60px)}.r.from-r{transform:translateX(-60px)}
+.active .r{opacity:1;transform:none;filter:none;transition-delay:calc(var(--d,0) * 130ms + 550ms)}
+[data-step]{opacity:0;transform:translateY(20px);filter:blur(8px);transition:opacity 1.1s var(--soft),transform 1.3s var(--soft),filter 1.1s var(--soft)}
+[data-step].on{opacity:1;transform:none;filter:none}
+.px{transform:translate(calc(var(--mx) * var(--k,8) * 1px),calc(var(--my) * var(--k,8) * 1px));transition:transform 1.4s var(--soft)}
+.draw{stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600);transition:stroke-dashoffset 1.8s var(--inout)}
+.active .draw,.on .draw{stroke-dashoffset:0;transition-delay:calc(var(--d,0) * 150ms + 700ms)}
+
+/* type */
+.fig{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fig b{color:var(--acc);font-weight:500}
+h1{font:400 76px/1.04 var(--serif);letter-spacing:-.02em}
+h2{font:400 58px/1.06 var(--serif);letter-spacing:-.02em}
+h1 em,h2 em{font-style:italic;color:var(--acc)}
+.lead{font:400 21px/1.55 var(--sans);color:var(--ink2);max-width:560px}
+.mirror{display:inline-block;transform:scaleX(-1)}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:22px;box-shadow:0 30px 60px -40px rgba(0,0,0,.6)}
+.ph{position:relative;overflow:hidden;background:#2a2b2e}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05) brightness(.86);
+  transform:scale(1.1);transition:transform 2.8s var(--soft),filter 1s}
+.active .ph img{transform:scale(1)}
+.ph.noimg img{display:none}
+svg text{font-family:var(--sans)}
+
+/* ---------- 1 · title ---------- */
+#s1 .word{position:absolute;top:130px;font:400 205px/1 var(--serif);letter-spacing:-.03em;white-space:nowrap}
+#s1 .word.l{right:828px}
+#s1 .word.rr{left:828px;color:transparent;-webkit-text-stroke:1.2px rgba(236,235,231,.5)}
+#s1 .word.rr span{display:inline-block;transform:scaleX(-1)}
+#s1 .up{position:absolute;top:100px;font:500 13px var(--mono);letter-spacing:.08em;color:var(--mute)}
+#s1 .up.l{right:830px}#s1 .up.rr{left:830px}
+#s1 .t{position:absolute;left:100px;right:100px;bottom:110px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end}
+#s1 h1{grid-column:1;text-align:right}
+#s1 .sub{grid-column:2;padding-bottom:12px}
+#s1 .sub p{font:400 italic 30px/1.25 var(--serif);color:var(--ink2)}
+#s1 .sub .fig{margin-top:22px}
+
+/* ---------- 2 · law ---------- */
+#s2 .head{display:flex;justify-content:space-between;align-items:flex-end}
+#s2 .figs{position:absolute;left:100px;right:100px;top:300px;bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+#s2 .f{position:relative;padding:26px 30px}
+#s2 .f svg{width:100%;height:410px}
+#s2 .f .fig{position:absolute;left:30px;bottom:24px}
+.ray{fill:none;stroke:var(--ink);stroke-width:2.2}
+.ray.acc{stroke:var(--acc)}
+.mir{stroke:#77787c;stroke-width:6;stroke-linecap:round}
+.dash{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 7}
+.lbl{font-size:17px;fill:var(--ink2)}
+.lbl.acc{fill:var(--acc)}
+.big{font:400 italic 34px var(--serif);fill:var(--ink)}
+
+/* ---------- 3 · axes (rows across the mirror) ---------- */
+#s3 .head{display:flex;justify-content:space-between;align-items:flex-end}
+#s3 .head .lead{max-width:440px;text-align:right}
+#s3 .sides{position:absolute;left:100px;right:100px;top:292px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+#s3 .sides div{font:500 13px var(--mono);letter-spacing:.12em;color:var(--mute)}
+#s3 .sides div:first-child{text-align:right;padding-right:60px}
+#s3 .sides div:last-child{padding-left:60px}
+#s3 .rows{position:absolute;left:100px;right:100px;top:330px;display:grid;gap:18px}
+.row{position:relative;height:148px;display:grid;grid-template-columns:240px 1fr 120px 1fr 240px;align-items:center;padding:0 34px}
+.row .name{font:400 34px var(--serif)}
+.row .name small{display:block;margin-top:6px;font:400 15px var(--sans);color:var(--mute)}
+.row svg{width:170px;height:100px;justify-self:center}
+.row .arr{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.row .pill{justify-self:end;font:500 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:99px;border:1px solid var(--card-b);color:var(--ink2)}
+.row.hot{border-color:rgba(255,112,67,.55);background:linear-gradient(90deg,rgba(255,112,67,.08),rgba(255,112,67,.02))}
+.row.hot .name{color:var(--acc)}
+.row.hot .arr.b{stroke:var(--acc)}
+.row.hot .pill{background:var(--acc);border-color:var(--acc);color:#1c1d1f}
+
+/* ---------- 4 · why ---------- */
+#s4 .top{text-align:center}
+#s4 .trio{position:absolute;left:100px;right:100px;top:290px;height:430px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+#s4 .who{position:relative;padding:26px 24px;text-align:center}
+#s4 .who svg{width:100%;height:270px}
+#s4 .who b{display:block;font:400 26px var(--serif);margin-top:10px}
+#s4 .who small{display:block;margin-top:8px;font:400 16px/1.45 var(--sans);color:var(--mute)}
+#s4 .who.hl{border-color:rgba(255,112,67,.6)}
+#s4 .vs{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:400 italic 28px var(--serif);color:var(--ink2)}
+#s4 .vs em{color:var(--acc)}
+
+/* ---------- 5 · paper ---------- */
+#s5 .head{text-align:center}
+#s5 .pair{position:absolute;left:100px;right:100px;top:280px;bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:120px}
+#s5 .demo{display:flex;flex-direction:column;align-items:center;text-align:center}
+#s5 .persp{perspective:1200px;height:300px;display:grid;place-items:center;width:100%}
+#s5 .sheet{width:380px;height:240px;display:grid;place-items:center;border-radius:8px;color:#1c1d1f;
+  background:linear-gradient(135deg,#f4f3ef,#d9d8d3);box-shadow:0 40px 60px -35px rgba(0,0,0,.8);
+  font:500 64px var(--serif);letter-spacing:.02em;backface-visibility:visible}
+#s5 .sheet.y{animation:flipY 9s var(--inout) infinite}
+#s5 .sheet.x{animation:flipX 9s var(--inout) infinite;animation-delay:.8s}
+@keyframes flipY{0%,20%{transform:rotateY(0)}45%,75%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+@keyframes flipX{0%,20%{transform:rotateX(0)}45%,75%{transform:rotateX(180deg)}100%{transform:rotateX(360deg)}}
+#s5 .demo b{display:block;margin-top:30px;font:400 34px var(--serif)}
+#s5 .demo small{display:block;margin-top:10px;font:400 18px/1.45 var(--sans);color:var(--mute)}
+#s5 .res{margin-top:26px;display:flex;gap:16px;align-items:center;font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#s5 .res span.w{font:500 42px var(--serif);letter-spacing:.02em;color:var(--acc);text-transform:none}
+
+/* ---------- 6 · lying & lake ---------- */
+#s6 .l{position:absolute;left:100px;top:80px;width:640px}
+#s6 .l .lead{margin-top:18px}
+#s6 .lying{margin-top:30px;padding:22px}
+#s6 .lying svg{width:100%;height:300px}
+#s6 .lake{position:absolute;left:860px;right:100px;top:80px;bottom:80px;border-radius:26px}
+#s6 .lake .cap{position:absolute;left:0;right:0;top:0;padding:30px 34px 80px;z-index:2;
+  background:linear-gradient(rgba(28,29,31,.96) 50%,transparent)}
+#s6 .lake .cap b{display:block;font:400 34px/1.15 var(--serif)}
+#s6 .lake .cap p{margin-top:10px;font:400 17px/1.5 var(--sans);color:var(--ink2)}
+
+/* ---------- 7 · everyday ---------- */
+#s7 .head{display:flex;justify-content:space-between;align-items:flex-end}
+#s7 .head .lead{max-width:430px;text-align:right}
+#s7 .strip{position:absolute;left:100px;right:100px;top:290px;bottom:80px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+#s7 .it{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#s7 .it .ph,#s7 .corner{height:300px}
+#s7 .it .tx{padding:22px 24px}
+#s7 .it .fig{display:block;margin-bottom:12px}
+#s7 .it b{display:block;font:400 27px/1.15 var(--serif)}
+#s7 .it p{margin-top:10px;font:400 16px/1.5 var(--sans);color:var(--ink2)}
+#s7 .corner{display:grid;place-items:center;background:linear-gradient(160deg,#2b2c30,#202124)}
+
+/* ---------- 8 · answer ---------- */
+#s8 .ans{position:absolute;left:100px;right:100px;top:90px;display:grid;grid-template-columns:1fr 1fr;gap:120px}
+#s8 .ans > div:first-child{text-align:right}
+#s8 .ans .fig{margin-bottom:16px}
+#s8 .ans b{display:block;font:400 64px/1.02 var(--serif);letter-spacing:-.02em}
+#s8 .ans p{margin-top:14px;font:400 19px/1.5 var(--sans);color:var(--ink2)}
+#s8 .facts{position:absolute;left:100px;right:100px;top:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#s8 .fc{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;padding:16px}
+#s8 .fc .ph{width:120px;height:120px;border-radius:14px}
+#s8 .fc p{font:400 17px/1.45 var(--sans);color:var(--ink2)}
+#s8 .fc p strong{color:var(--ink);font-weight:600}
+#s8 .final{position:absolute;left:100px;right:100px;bottom:108px;text-align:center;font:400 italic 36px/1.25 var(--serif)}
+#s8 .final em{color:var(--acc)}
+
+/* ui */
+#nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;
+  font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.btn{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);color:var(--ink);font:400 16px var(--sans);transition:border-color .4s,color .4s;background:rgba(255,255,255,.03)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn:focus-visible{outline:2px solid var(--acc)}
+#nav .num b{color:var(--ink);font-weight:500}
+#prog{position:fixed;left:0;bottom:0;height:2px;background:var(--acc);z-index:10;transition:width 1.4s var(--inout)}
+#fs{position:fixed;right:22px;bottom:22px;z-index:10}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="axis"></div>
+
+<!-- ============ 1 · TITLE ============ -->
+<section class="slide" id="s1" data-axis="on">
+  <div class="up l r" style="--d:3">↑ верх</div><div class="up rr r" style="--d:5">↑ верх</div>
+  <div class="word l r from-l px" style="--d:1;--k:-10">ПРАВО</div>
+  <div class="word rr r from-r px" style="--d:4;--k:10"><span>ПРАВО</span></div>
+  <div class="t">
+    <h1 class="r" style="--d:6">Чому дзеркало міняє право і ліво, а <em>верх і низ</em> — ні?</h1>
+    <div class="sub r" style="--d:8">
+      <p>Оптична ілюзія<br>чи закон фізики</p>
+      <div class="fig">Фізика · Доповідь</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Тема моєї доповіді — чому дзеркало ніби міняє місцями праве і ліве, але не чіпає верх і низ.</p>
+    <p>Кожен бачив це тисячі разів: піднімаєш праву руку — відображення піднімає ліву. А голова в дзеркалі все одно зверху, а ноги знизу. Виходить, ніби дзеркало саме вирішує, що перевертати, а що ні.</p>
+    <p>У доповіді я розгляну, як працює дзеркало, що воно перевертає насправді і звідки береться відчуття, що ліве і праве помінялися. І наприкінці відповім на питання з назви: це ілюзія чи закон фізики.</p>
+  </aside>
+</section>
+
+<!-- ============ 2 · LAW ============ -->
+<section class="slide" id="s2" data-axis="off">
+  <div class="head">
+    <div>
+      <div class="fig r" style="--d:0"><b>01</b> · Як працює дзеркало</div>
+      <h2 class="r" style="--d:1;margin-top:20px">Кут падіння <em>дорівнює</em><br>куту відбиття</h2>
+    </div>
+    <p class="lead r" style="--d:2;max-width:420px">Зображення в дзеркалі — уявне. Воно «стоїть» за склом на тій самій відстані, що й предмет перед ним.</p>
+  </div>
+  <div class="figs">
+    <div class="f card r" style="--d:3">
+      <svg viewBox="0 0 640 410" fill="none">
+        <line class="mir" x1="60" y1="330" x2="580" y2="330"/>
+        <g stroke="#5b5c60" stroke-width="1.2">
+          <line x1="80" y1="345" x2="64" y2="361"/><line x1="120" y1="345" x2="104" y2="361"/><line x1="160" y1="345" x2="144" y2="361"/><line x1="200" y1="345" x2="184" y2="361"/><line x1="240" y1="345" x2="224" y2="361"/><line x1="280" y1="345" x2="264" y2="361"/><line x1="320" y1="345" x2="304" y2="361"/><line x1="360" y1="345" x2="344" y2="361"/><line x1="400" y1="345" x2="384" y2="361"/><line x1="440" y1="345" x2="424" y2="361"/><line x1="480" y1="345" x2="464" y2="361"/><line x1="520" y1="345" x2="504" y2="361"/><line x1="560" y1="345" x2="544" y2="361"/>
+        </g>
+        <line class="dash draw" style="--len:300;--d:1" x1="320" y1="330" x2="320" y2="40"/>
+        <path class="ray draw" style="--len:330;--d:2" d="M120 80 L320 330"/>
+        <path class="ray acc draw" style="--len:330;--d:5" d="M320 330 L520 80"/>
+        <path d="M320 260 A70 70 0 0 0 276 275" class="r" style="--d:7;stroke:var(--ink);stroke-width:1.6;fill:none"/>
+        <path d="M320 260 A70 70 0 0 1 364 275" class="r" style="--d:8;stroke:var(--acc);stroke-width:1.6;fill:none"/>
+        <text class="big r" style="--d:7" x="262" y="236">α</text>
+        <text class="big r" style="--d:8;fill:var(--acc)" x="356" y="236">β</text>
+        <text class="lbl r" style="--d:3" x="96" y="64">падаючий промінь</text>
+        <text class="lbl acc r" style="--d:6" x="430" y="64">відбитий</text>
+        <text class="lbl r" style="--d:1" x="330" y="34">перпендикуляр</text>
+        <text class="big r" style="--d:9" x="520" y="296" text-anchor="middle">α = β</text>
+      </svg>
+      <div class="fig">Рис. 1 · Закон відбиття</div>
+    </div>
+    <div class="f card r" style="--d:4">
+      <svg viewBox="0 0 640 410" fill="none">
+        <line class="mir" x1="330" y1="40" x2="330" y2="350"/>
+        <path d="M190 300 V140" stroke="#ecebe7" stroke-width="5" stroke-linecap="round" class="r" style="--d:2"/>
+        <path d="M172 162 L190 134 L208 162" stroke="#ecebe7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="r" style="--d:2"/>
+        <text class="lbl r" style="--d:2" x="190" y="332" text-anchor="middle">предмет</text>
+        <path d="M470 300 V140" stroke="#ff7043" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 9" class="r" style="--d:7"/>
+        <path d="M452 162 L470 134 L488 162" stroke="#ff7043" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="r" style="--d:7"/>
+        <text class="lbl acc r" style="--d:7" x="470" y="332" text-anchor="middle">уявне зображення</text>
+        <path d="M190 372 H330 M330 372 H470" stroke="#8b8a85" stroke-width="1.2" class="r" style="--d:8"/>
+        <text class="lbl r" style="--d:8" x="260" y="396" text-anchor="middle" font-size="15">d</text>
+        <text class="lbl r" style="--d:8" x="400" y="396" text-anchor="middle" font-size="15">d</text>
+        <ellipse cx="96" cy="96" rx="22" ry="13" stroke="#ecebe7" stroke-width="2" class="r" style="--d:3"/><circle cx="102" cy="96" r="6" fill="#ecebe7" class="r" style="--d:3"/>
+        <path class="ray draw" style="--len:200;--d:4" d="M190 140 L330 112"/>
+        <path class="ray acc draw" style="--len:240;--d:5" d="M330 112 L120 96"/>
+        <path class="dash draw" style="--len:160;--d:6" d="M330 112 L470 140"/>
+      </svg>
+      <div class="fig">Рис. 2 · Зображення за склом</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Спершу про те, як дзеркало взагалі працює. Світло від предмета падає на гладку поверхню і відбивається. Тут діє одне головне правило: кут падіння дорівнює куту відбиття. Промінь відлітає від дзеркала під тим самим кутом до перпендикуляра, під яким прилетів, тільки з іншого боку.</p>
+    <p>На другому рисунку видно, що з цього випливає. Відбиті промені потрапляють нам в око, а мозок продовжує їх по прямій — за дзеркало. Тому здається, що предмет стоїть за склом, на такій самій відстані, на якій він стоїть перед дзеркалом. Таке зображення називають уявним: насправді за склом нічого немає, просто так сходяться продовження променів.</p>
+  </aside>
+</section>
+
+<!-- ============ 3 · AXES ============ -->
+<section class="slide" id="s3" data-axis="on">
+  <div class="head">
+    <div>
+      <div class="fig r" style="--d:0"><b>02</b> · Що змінюється насправді</div>
+      <h2 class="r" style="--d:1;margin-top:20px">Дзеркало перевертає<br><em>перед і зад</em></h2>
+    </div>
+    <p class="lead r" style="--d:2">Порівняймо три напрямки: як вони виглядають у вас і у відображенні.</p>
+  </div>
+  <div class="sides r" style="--d:3"><div>ВИ</div><div>ВІДОБРАЖЕННЯ</div></div>
+  <div class="rows">
+    <div class="row card r" style="--d:4">
+      <div class="name">Верх<small>до стелі</small></div>
+      <svg viewBox="0 0 170 100"><path class="arr draw" style="--len:120;--d:3" d="M85 88 V14 M67 32 L85 14 L103 32"/></svg>
+      <span></span>
+      <svg viewBox="0 0 170 100"><path class="arr draw" style="--len:120;--d:4" d="M85 88 V14 M67 32 L85 14 L103 32"/></svg>
+      <div class="pill">так само</div>
+    </div>
+    <div class="row card r" style="--d:6">
+      <div class="name">Право<small>уздовж дзеркала</small></div>
+      <svg viewBox="0 0 170 100"><path class="arr draw" style="--len:160;--d:5" d="M20 50 H150 M132 32 L150 50 L132 68"/></svg>
+      <span></span>
+      <svg viewBox="0 0 170 100"><path class="arr draw" style="--len:160;--d:6" d="M20 50 H150 M132 32 L150 50 L132 68"/></svg>
+      <div class="pill">так само</div>
+    </div>
+    <div class="row card hot" data-step="1">
+      <div class="name">Вперед<small>до дзеркала</small></div>
+      <svg viewBox="0 0 170 100"><path class="arr draw" style="--len:160;--d:0" d="M20 50 H150 M132 32 L150 50 L132 68"/></svg>
+      <span></span>
+      <svg viewBox="0 0 170 100"><path class="arr b draw" style="--len:160;--d:2" d="M150 50 H20 M38 32 L20 50 L38 68"/></svg>
+      <div class="pill">навпаки</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Тепер головне: що саме змінює дзеркало. Візьмемо три напрямки — вгору, вправо і вперед, тобто до дзеркала.</p>
+    <p>Стрілка, що дивиться вгору, у дзеркалі теж дивиться вгору. Стрілка, що дивиться вправо, уздовж дзеркала, у відображенні теж дивиться вправо — в той самий бік кімнати.</p>
+    <p>[клік] А от стрілка, яка дивилась у дзеркало, у відображенні дивиться назад — на нас. Тобто дзеркало перевертає тільки один напрямок — той, що перпендикулярний до скла. Перед і зад. Ліве і праве воно насправді не чіпає.</p>
+  </aside>
+</section>
+
+<!-- ============ 4 · WHY ============ -->
+<section class="slide" id="s4" data-axis="off">
+  <div class="top">
+    <div class="fig r" style="--d:0"><b>03</b> · Звідки ілюзія</div>
+    <h2 class="r" style="--d:1;margin-top:20px">Ми порівнюємо з людиною,<br>яка <em>обернулася</em></h2>
+  </div>
+  <div class="trio">
+    <div class="who card r" style="--d:3">
+      <svg viewBox="0 0 300 270" fill="none">
+        <circle cx="150" cy="62" r="30" fill="#ecebe7"/>
+        <rect x="112" y="100" width="76" height="110" rx="30" fill="#ecebe7"/>
+        <path d="M188 120 L232 58" stroke="#ff7043" stroke-width="12" stroke-linecap="round"/>
+        <path d="M112 120 L92 200" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M134 210 V258 M166 210 V258" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <text x="236" y="46" fill="#ff7043" font-size="15">права</text>
+      </svg>
+      <b>Ви</b><small>стоїте спиною до нас і піднімаєте праву руку</small>
+    </div>
+    <div class="who card r hl" style="--d:5">
+      <svg viewBox="0 0 300 270" fill="none">
+        <circle cx="150" cy="62" r="30" stroke="#ecebe7" stroke-width="3"/>
+        <circle cx="139" cy="58" r="3.5" fill="#ecebe7"/><circle cx="161" cy="58" r="3.5" fill="#ecebe7"/>
+        <rect x="112" y="100" width="76" height="110" rx="30" stroke="#ecebe7" stroke-width="3"/>
+        <path d="M188 120 L232 58" stroke="#ff7043" stroke-width="12" stroke-linecap="round"/>
+        <path d="M112 120 L92 200" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M134 210 V258 M166 210 V258" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+      </svg>
+      <b>Відображення</b><small>рука з того самого боку, що й ваша</small>
+    </div>
+    <div class="who card r" style="--d:7">
+      <svg viewBox="0 0 300 270" fill="none">
+        <circle cx="150" cy="62" r="30" stroke="#ecebe7" stroke-width="3"/>
+        <circle cx="139" cy="58" r="3.5" fill="#ecebe7"/><circle cx="161" cy="58" r="3.5" fill="#ecebe7"/>
+        <rect x="112" y="100" width="76" height="110" rx="30" stroke="#ecebe7" stroke-width="3"/>
+        <path d="M112 120 L68 58" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M188 120 L208 200" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M134 210 V258 M166 210 V258" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
+        <text x="22" y="46" fill="#ecebe7" font-size="15">права</text>
+        <path d="M90 22 a60 14 0 1 0 120 0" stroke="#8b8a85" stroke-width="1.5" stroke-dasharray="4 5"/>
+      </svg>
+      <b>Людина, що обернулася</b><small>її права рука опиняється з іншого боку</small>
+    </div>
+  </div>
+  <p class="vs" data-step="1">Ми «обертаємо» себе навколо <em>вертикальної</em> осі — так ми ходимо й повертаємося</p>
+  <aside class="notes">
+    <p>Тоді звідки відчуття, що ліве і праве помінялися? Справа в тому, з чим ми порівнюємо відображення.</p>
+    <p>Дивлячись у дзеркало, ми мимоволі уявляємо, що за склом стоїть інша людина, яка обійшла нас і повернулася обличчям. Якби людина справді так обернулася і підняла праву руку, ця рука була б з нашого лівого боку. А у відображенні рука з того самого боку, що й наша. От ця невідповідність і створює враження, що дзеркало поміняло ліве і праве.</p>
+    <p>[клік] Чому ми уявляємо саме такий поворот? Бо люди обертаються навколо вертикальної осі — так ми ходимо і розвертаємося. Голова при цьому лишається зверху. Тому верх і низ «збігаються», а ліве і праве — ні. Переставляє не дзеркало, це ми подумки обертаємо себе.</p>
+  </aside>
+</section>
+
+<!-- ============ 5 · PAPER ============ -->
+<section class="slide" id="s5" data-axis="on">
+  <div class="head">
+    <div class="fig r" style="--d:0"><b>04</b> · Досвід з аркушем</div>
+    <h2 class="r" style="--d:1;margin-top:20px">Дзеркало показує, <em>як ми повернули</em> аркуш</h2>
+  </div>
+  <div class="pair">
+    <div class="demo r" style="--d:3">
+      <div class="persp"><div class="sheet y">ФІЗИКА</div></div>
+      <b>Як двері</b>
+      <small>повернули навколо вертикальної осі</small>
+      <div class="res">у дзеркалі <span class="w mirror">ФІЗИКА</span></div>
+    </div>
+    <div class="demo r" style="--d:5">
+      <div class="persp"><div class="sheet x">ФІЗИКА</div></div>
+      <b>Як календар</b>
+      <small>перевернули через верхній край</small>
+      <div class="res">у дзеркалі <span class="w" style="display:inline-block;transform:scaleY(-1)">ФІЗИКА</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Це легко перевірити звичайним аркушем паперу з написом.</p>
+    <p>Якщо повернути аркуш до дзеркала так, як відчиняють двері, тобто навколо вертикальної осі, напис у дзеркалі буде дзеркальним — справа наліво.</p>
+    <p>А якщо перевернути аркуш так, як гортають настінний календар, — через верхній край, — напис у дзеркалі вже не буде переставлений зліва направо. Зате він буде догори ногами.</p>
+    <p>Дзеркало в обох випадках робить одне й те саме. Різниця лише в тому, як ми повернули аркуш. Тобто переворот робимо ми самі, а дзеркало просто показує результат.</p>
+  </aside>
+</section>
+
+<!-- ============ 6 · LYING & LAKE ============ -->
+<section class="slide" id="s6" data-axis="off">
+  <div class="l">
+    <div class="fig r" style="--d:0"><b>05</b> · Інше положення</div>
+    <h2 class="r" style="--d:1;margin-top:20px">Ляжте на бік — і «поміняються» <em>голова й ноги</em></h2>
+    <p class="lead r" style="--d:2">Голова у відображенні з того самого боку, що й ваша. А руки збігаються.</p>
+    <div class="lying card r" style="--d:3">
+      <svg viewBox="0 0 600 300" fill="none">
+        <line x1="300" y1="20" x2="300" y2="280" stroke="#77787c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="52" cy="150" r="24" fill="#ecebe7"/>
+        <rect x="82" y="122" width="120" height="56" rx="26" fill="#ecebe7"/>
+        <path d="M202 140 H262 M202 160 H262" stroke="#ecebe7" stroke-width="11" stroke-linecap="round"/>
+        <text x="150" y="226" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#8b8a85">ВИ</text>
+        <circle cx="352" cy="150" r="24" stroke="#ecebe7" stroke-width="3"/>
+        <rect x="382" y="122" width="120" height="56" rx="26" stroke="#ecebe7" stroke-width="3"/>
+        <path d="M502 140 H562 M502 160 H562" stroke="#ecebe7" stroke-width="11" stroke-linecap="round"/>
+        <text x="460" y="226" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#8b8a85">ВІДОБРАЖЕННЯ</text>
+        <text x="352" y="100" text-anchor="middle" font-size="16" fill="#ff7043">голова тут, а не праворуч</text>
+        <path d="M352 108 V122" stroke="#ff7043" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="lake ph card r" style="--d:4"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/960px-Moraine_Lake_17092005.jpg" alt="Відображення гір в озері" onerror="this.parentNode.classList.add('noimg')">
+    <div class="cap"><b>А дзеркало під ногами перевертає <em style="color:var(--acc)">верх і низ</em></b><p>Для гладенької води «перед і зад» — це вертикаль. Закон той самий.</p></div>
+  </div>
+  <aside class="notes">
+    <p>Ще один приклад. Якщо лягти на бік перед дзеркалом, за тією самою логікою «поміняються» вже не руки, а голова і ноги. Ми знову уявляємо людину, яка обернулася до нас, — тоді її голова була б з іншого боку. А у відображенні голова з того самого боку, що й наша. Руки при цьому збігаються.</p>
+    <p>А тепер подивімося на дзеркало, яке лежить горизонтально, — наприклад, на гладеньку поверхню озера. Воно перевертає саме верх і низ: гори у воді «висять» вершинами донизу. Тут немає жодного протиріччя. Для такого дзеркала напрямок «перед-зад», перпендикулярний до поверхні, — це вертикаль. Закон той самий, просто дзеркало розташоване інакше.</p>
+  </aside>
+</section>
+
+<!-- ============ 7 · EVERYDAY ============ -->
+<section class="slide" id="s7" data-axis="off">
+  <div class="head">
+    <div>
+      <div class="fig r" style="--d:0"><b>06</b> · У житті</div>
+      <h2 class="r" style="--d:1;margin-top:20px">Де це <em>помітно</em> щодня</h2>
+    </div>
+    <p class="lead r" style="--d:2">Люди давно навчилися враховувати, що дзеркало перевертає зображення.</p>
+  </div>
+  <div class="strip">
+    <div class="it card r" style="--d:3"><div class="corner">
+        <svg viewBox="0 0 260 260" width="250" height="250" fill="none">
+          <text x="130" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#8b8a85">НА КАПОТІ</text>
+          <rect x="20" y="70" width="220" height="64" rx="10" fill="#ecebe7"/>
+          <text x="130" y="113" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="30" fill="#e8501f" transform="translate(260 0) scale(-1 1)">AMBULANCE</text>
+          <rect x="58" y="168" width="144" height="56" rx="26" fill="#0f1011" stroke="#4a4b4f"/>
+          <rect x="64" y="174" width="132" height="44" rx="21" fill="#3a3b3f"/>
+          <text x="130" y="203" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="18" fill="#ff7043">AMBULANCE</text>
+          <text x="130" y="248" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#8b8a85">У ДЗЕРКАЛІ ВОДІЯ</text>
+        </svg></div>
+      <div class="tx"><span class="fig">Рис. 3</span><b>Напис на швидкій</b><p>Пишуть дзеркально, щоб водій попереду прочитав його в дзеркалі заднього виду.</p></div></div>
+    <div class="it card r" style="--d:4"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Rear-view_mirror.jpg/960px-Rear-view_mirror.jpg" alt="Дзеркало заднього виду" onerror="this.parentNode.classList.add('noimg')"></div>
+      <div class="tx"><span class="fig">Рис. 4</span><b>Дзеркало заднього виду</b><p>Водій бачить, що позаду, не обертаючись. Праве в ньому — справа.</p></div></div>
+    <div class="it card r" style="--d:5"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/-selfie_%2815076638504%29.jpg/960px--selfie_%2815076638504%29.jpg" alt="Селфі" onerror="this.parentNode.classList.add('noimg')"></div>
+      <div class="tx"><span class="fig">Рис. 5</span><b>Селфі-камера</b><p>Під час зйомки показує вас дзеркально, а на фото — так, як бачать інші.</p></div></div>
+    <div class="it card r" style="--d:6"><div class="corner">
+        <svg viewBox="0 0 260 260" width="230" height="230" fill="none">
+          <path d="M40 40 L130 130 L220 40" stroke="#9a9b9f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="draw" style="--len:400;--d:6" d="M70 230 L70 70 L190 70 L190 230" stroke="#ff7043" stroke-width="2.4"/>
+          <text x="130" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#8b8a85">90°</text>
+          <circle cx="130" cy="210" r="16" fill="#ecebe7"/>
+        </svg></div>
+      <div class="tx"><span class="fig">Рис. 6</span><b>Два дзеркала під 90°</b><p>Два відбиття скасовують одне одне — ви бачите себе так, як бачать інші.</p></div></div>
+  </div>
+  <aside class="notes">
+    <p>Цю особливість дзеркал люди давно враховують у звичайному житті.</p>
+    <p>На капотах машин швидкої допомоги в багатьох країнах слово «AMBULANCE» пишуть дзеркально. Так водій, який їде попереду, одразу прочитає його в дзеркалі заднього виду.</p>
+    <p>Саме дзеркало заднього виду добре показує, що ліве і праве в ньому не міняються: машина, яка обганяє справа, і в дзеркалі з правого боку.</p>
+    <p>Фронтальна камера смартфона під час зйомки показує вас дзеркально, як звичайне дзеркало, — так легше навести кадр. А на збереженому фото ви вже такі, якими вас бачать інші. Тому власне обличчя на фото часто здається трохи незвичним: ми звикли бачити себе в дзеркалі.</p>
+    <p>І останнє: якщо поставити два дзеркала під прямим кутом, промінь відбивається двічі, і два перевороти компенсують один одного. У такому кутовому дзеркалі ви бачите себе так, як бачать вас інші люди.</p>
+  </aside>
+</section>
+
+<!-- ============ 8 · ANSWER ============ -->
+<section class="slide" id="s8" data-axis="on">
+  <div class="ans">
+    <div class="r from-l" style="--d:1"><div class="fig">Закон фізики</div><b>Перед ⇄ зад</b><p>Дзеркало перевертає лише напрямок, перпендикулярний до скла.</p></div>
+    <div class="r from-r" style="--d:3"><div class="fig">Ілюзія</div><b><span class="mirror">Ліво</span> ⇄ право</b><p>Це ми порівнюємо відображення з людиною, яка обернулася.</p></div>
+  </div>
+  <div class="facts">
+    <div class="fc card" data-step="1"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Da_Vinci_Vitruve_Luc_Viatour.jpg/960px-Da_Vinci_Vitruve_Luc_Viatour.jpg" alt="Сторінка Леонардо да Вінчі з дзеркальним письмом" onerror="this.parentNode.classList.add('noimg')"></div><p><strong>Леонардо да Вінчі</strong> вів записи дзеркальним письмом — справа наліво.</p></div>
+    <div class="fc card" data-step="2"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Pair_of_gloves_MET_DP151920.jpg/960px-Pair_of_gloves_MET_DP151920.jpg" alt="Пара рукавичок" onerror="this.parentNode.classList.add('noimg')"></div><p><strong>Права рукавичка</strong> в дзеркалі стає лівою — і жодним поворотом її не повернути.</p></div>
+    <div class="fc card" data-step="3"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Mint-leaves-2007.jpg/500px-Mint-leaves-2007.jpg" alt="Листя м'яти" onerror="this.parentNode.classList.add('noimg')"></div><p><strong>Карвон</strong>: дві дзеркальні молекули — одна пахне м'ятою, інша кмином.</p></div>
+  </div>
+  <p class="final" data-step="4">Дзеркало нічого не плутає — <em>плутаємо ми</em>,<br>коли уявляємо за склом іншу людину.</p>
+  <aside class="notes">
+    <p>Отже, відповідь на питання з назви. Те, що дзеркало перевертає перед і зад, — це закон фізики, прямий наслідок закону відбиття. А те, що нам здається, ніби помінялися ліве і праве, — це наша інтерпретація, свого роду ілюзія: ми порівнюємо відображення з людиною, яка обернулася.</p>
+    <p>[клік] І кілька фактів наостанок. Леонардо да Вінчі вів значну частину своїх записів дзеркальним письмом, справа наліво. Найлегше їх читати саме за допомогою дзеркала.</p>
+    <p>[клік] Права рукавичка у відображенні виглядає як ліва. І жодним поворотом у просторі ліву рукавичку не перетворити на праву — їх можна поміняти тільки віддзеркаленням.</p>
+    <p>[клік] З молекулами буває так само. У речовини карвон є дві дзеркальні форми: одна пахне м'ятою, а інша — кмином. Склад однаковий, а запах різний.</p>
+    <p>[клік] Тому підсумую так: дзеркало нічого не плутає — плутаємо ми, коли уявляємо за склом іншу людину. Дякую за увагу.</p>
+  </aside>
+</section>
+</div>
+
+<div id="prog"></div>
+<div id="nav">
+  <button class="btn" id="bPrev" aria-label="Попередній слайд">←</button>
+  <div class="num"><b id="cur">01</b> / 08</div>
+  <button class="btn" id="bNext" aria-label="Наступний слайд">→</button>
+</div>
+<div id="fs"><button class="btn" id="bFs" title="На весь екран (F)" aria-label="На весь екран">⤢</button></div>
+
+<script>
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>stage.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900));
+addEventListener('resize',fit);fit();
+let cur=-1,step=0;
+const steps=s=>Math.max(0,...[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step));
+const paint=()=>slides[cur].querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step<=step));
+function go(n,fromEnd){
+  n=Math.max(0,Math.min(slides.length-1,n)); if(n===cur)return;
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  cur=n; step=fromEnd?steps(slides[n]):0; paint();
+  document.body.dataset.axis=slides[n].dataset.axis;
+  document.getElementById('cur').textContent=String(n+1).padStart(2,'0');
+  document.getElementById('prog').style.width=((n+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(n+1));
+}
+const next=()=>step<steps(slides[cur])?(step++,paint()):go(cur+1);
+const prev=()=>step>0?(step--,paint()):go(cur-1,true);
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1,true);
+  else if(e.code==='KeyF')fs();
+});
+bNext.onclick=next;bPrev.onclick=prev;bFs.onclick=fs;
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null});
+addEventListener('pointermove',e=>{const r=document.documentElement.style;
+  r.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))});
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+<!-- Фото: Wikimedia Commons — Moraine Lake (Gorgo, PD); Rear-view mirror (Dco, PD); -selfie (Hubert Figuière, CC BY-SA 2.0); Vitruvian Man (Leonardo da Vinci, фото Luc Viatour, PD); Pair of gloves MET DP151920 (CC0); Mint leaves (Kham Tran, CC BY 3.0). -->
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як працюють Wi‑Fi, Bluetooth і мобільний зв'язок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03050c; --ink:#eef4ff; --mute:rgba(214,228,255,.62); --dim:rgba(214,228,255,.55);
+  --line:rgba(140,180,255,.16); --c1:#3d8bff; --c2:#38e1ff; --c3:#8a7dff;
+  --glass:rgba(255,255,255,.045); --glass-b:rgba(255,255,255,.10);
+  --ease:cubic-bezier(.2,.75,.1,1); --mx:0; --my:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#net{position:fixed;inset:0;z-index:0}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(1200px 700px at 70% 10%,rgba(61,139,255,.16),transparent 60%),
+             radial-gradient(900px 600px at 10% 100%,rgba(138,125,255,.12),transparent 60%),
+             radial-gradient(140% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.7))}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;z-index:2;
+  transform:translate(-50%,-50%) scale(var(--s,1))}
+
+/* ---------- slides & motion ---------- */
+.slide{position:absolute;inset:0;padding:90px 110px;opacity:0;pointer-events:none;
+  transform:scale(1.035) translateY(18px);filter:blur(10px);
+  transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
+.slide.before{transform:scale(.965) translateY(-18px)}
+.slide.active{opacity:1;transform:none;filter:none;pointer-events:auto}
+.r{opacity:0;transform:translateY(22px);filter:blur(6px);
+  transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
+.r.z{transform:scale(.94)}
+.active .r{opacity:1;transform:none;filter:none;transition-delay:calc(var(--d,0) * 110ms + 250ms)}
+[data-step]{opacity:0;transform:translateY(18px) scale(.98);filter:blur(6px);
+  transition:opacity .8s var(--ease),transform .9s var(--ease),filter .8s var(--ease)}
+[data-step].on{opacity:1;transform:none;filter:none}
+.px{transform:translate(calc(var(--mx) * var(--k,10) * 1px),calc(var(--my) * var(--k,10) * 1px));
+  transition:transform .6s var(--ease)}
+
+/* ---------- type ---------- */
+.kicker{font:500 15px/1 Manrope,"Segoe UI",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--c2);
+  display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--c2),transparent)}
+h1{font:500 84px/1.04 Unbounded,Manrope,sans-serif;letter-spacing:-.025em}
+h2{font:600 60px/1.08 Manrope,"Segoe UI",sans-serif;letter-spacing:-.03em;margin-top:22px}
+.lead{font:400 24px/1.45 Manrope,"Segoe UI",sans-serif;color:var(--mute);margin-top:18px;max-width:640px}
+.grad{background:linear-gradient(100deg,#fff 10%,#9cc8ff 45%,var(--c2) 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--glass-b);border-radius:28px;
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Manrope,"Segoe UI",sans-serif;letter-spacing:.06em;
+  padding:7px 10px;border-radius:99px;background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.22);color:#bfefff}
+.photo{position:relative;overflow:hidden;background:linear-gradient(150deg,#0b1a33,#081022)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(1) contrast(1.12) brightness(.78);transition:filter 1s var(--ease),transform 1.4s var(--ease)}
+.photo::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(160deg,#2a6dff,#19c6ff 70%,#6b5cff)}
+.photo.noimg img{display:none}
+.credit{position:absolute;right:16px;top:14px;z-index:2;font:500 12px/1 Manrope,"Segoe UI",sans-serif;color:rgba(255,255,255,.7)}
+
+/* ---------- slide 1 ---------- */
+#s1 .earth{position:absolute;left:-110px;right:-110px;bottom:-90px;height:560px;
+  -webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%);opacity:.75}
+#s1 .earth img{object-position:50% 60%;filter:grayscale(.4) contrast(1.15) brightness(1.35)}
+#s1 .rings{position:absolute;left:50%;top:46%;width:0;height:0}
+#s1 .rings i{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;
+  border:1px solid rgba(56,225,255,.35);animation:ripple 7s linear infinite;opacity:0}
+#s1 .rings i:nth-child(2){animation-delay:-1.75s}#s1 .rings i:nth-child(3){animation-delay:-3.5s}#s1 .rings i:nth-child(4){animation-delay:-5.25s}
+@keyframes ripple{0%{transform:scale(.6);opacity:0}15%{opacity:.7}100%{transform:scale(9);opacity:0}}
+#s1 .hero{position:absolute;left:0;right:0;top:215px;text-align:center}
+#s1 .hero .kicker{justify-content:center}
+#s1 .hero .kicker::after{content:"";width:28px;height:1px;background:linear-gradient(270deg,var(--c2),transparent)}
+#s1 h1{margin-top:30px}
+#s1 .hint{position:absolute;left:0;right:0;bottom:70px;text-align:center;font:500 14px Manrope,"Segoe UI",sans-serif;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+#s1 .chip{position:absolute;display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;border-radius:20px}
+#s1 .chip .ic{font-size:26px;color:var(--c2)}
+#s1 .chip .icw{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.2)}
+#s1 .chip b{display:block;font:600 17px/1.2 Manrope,"Segoe UI",sans-serif}
+#s1 .chip small{font:500 13px/1.3 Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+#s1 .links{position:absolute;inset:0;width:100%;height:100%}
+.flow{stroke-dasharray:3 9;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+
+/* ---------- slide 2 ---------- */
+#s2 .scheme{position:absolute;left:110px;right:110px;top:300px;height:270px}
+#s2 .arc{fill:none;stroke:var(--c2);stroke-width:2;transform-origin:170px 150px;animation:arc 2.4s var(--ease) infinite;opacity:0}
+#s2 .arc:nth-of-type(2){animation-delay:.8s}#s2 .arc:nth-of-type(3){animation-delay:1.6s}
+@keyframes arc{0%{transform:scale(.4);opacity:0}25%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+.lbl{font:600 15px Manrope,"Segoe UI",sans-serif;fill:var(--ink)}.lbl2{font:500 14px Manrope,"Segoe UI",sans-serif;fill:var(--mute)}
+#s2 .spectrum{position:absolute;left:110px;right:110px;bottom:70px}
+#s2 .sp-head{display:flex;justify-content:space-between;font:600 14px Manrope,"Segoe UI",sans-serif;color:var(--mute);letter-spacing:.02em;margin-bottom:12px}
+#s2 .cells{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;gap:12px}
+#s2 .cell{position:relative;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid var(--line);opacity:.72}
+#s2 .cell.hot{opacity:1;background:linear-gradient(160deg,rgba(56,225,255,.14),rgba(61,139,255,.05));border-color:rgba(56,225,255,.55)}
+#s2 .cell svg{display:block;width:100%;height:28px;margin-bottom:12px}
+#s2 .cell b{display:block;font:600 19px Manrope,"Segoe UI",sans-serif}
+#s2 .cell span{display:block;margin-top:4px;font:500 15px/1.35 Manrope,"Segoe UI",sans-serif;color:var(--ink)}
+#s2 .cell small{display:block;margin-top:6px;font:500 13px Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+#s2 .cell em{position:absolute;right:14px;top:-12px;font:700 12px/1 Manrope,"Segoe UI",sans-serif;font-style:normal;letter-spacing:.04em;padding:6px 10px;border-radius:99px;background:var(--c2);color:#03101c}
+
+/* ---------- slide 3 ---------- */
+#s3 .col{position:absolute;left:110px;top:90px;width:560px}
+#s3 .pts{margin-top:46px;display:grid;gap:22px}
+.pt{display:grid;grid-template-columns:46px 1fr;gap:16px;align-items:start}
+.pt i{font:500 14px/1 Unbounded,"Segoe UI",sans-serif;font-style:normal;color:var(--c2);padding-top:7px}
+.pt b{display:block;font:600 23px/1.3 Manrope,"Segoe UI",sans-serif}
+.pt span{display:block;font:400 17px/1.45 Manrope,"Segoe UI",sans-serif;color:var(--mute);margin-top:4px}
+#s3 .router{position:absolute;left:110px;bottom:84px;width:560px;height:170px;border-radius:24px}
+#s3 .router .cap{position:absolute;left:20px;bottom:16px;z-index:2;font:600 15px Manrope,"Segoe UI",sans-serif}
+#s3 .panel{position:absolute;right:110px;top:90px;width:760px;height:726px;padding:28px}
+.seg{display:inline-flex;padding:5px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--glass-b)}
+.seg button{all:unset;cursor:pointer;font:600 16px Manrope,"Segoe UI",sans-serif;padding:11px 22px;border-radius:99px;color:var(--mute);transition:.4s var(--ease)}
+.seg button.on{background:linear-gradient(135deg,rgba(61,139,255,.9),rgba(56,225,255,.75));color:#fff;box-shadow:0 8px 30px -8px var(--c2)}
+#s3 .panel header{display:flex;justify-content:space-between;align-items:center}
+#s3 .panel header small{font:500 14px Manrope,"Segoe UI",sans-serif;color:var(--dim)}
+#wifi{width:100%;height:470px;margin-top:16px}
+#wifi .ring{fill:none;stroke:var(--wc,var(--c2));stroke-width:1.6;transform-origin:110px 235px;animation:wring var(--wt,3.2s) linear infinite;opacity:0}
+@keyframes wring{0%{transform:scale(.15);opacity:0}10%{opacity:.9}100%{transform:scale(1);opacity:0}}
+#wifi .behind{opacity:var(--wa,.45);transition:opacity .8s var(--ease)}
+.bars rect{fill:rgba(255,255,255,.14);transition:fill .6s var(--ease)}
+.bars rect.on{fill:var(--wc,var(--c2))}
+#s3 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+#s3 .facts div{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+#s3 .facts small{display:block;font:500 13px Manrope,"Segoe UI",sans-serif;color:var(--dim);margin-bottom:6px}
+#s3 .facts b{font:600 19px/1.25 Manrope,"Segoe UI",sans-serif;transition:opacity .4s}
+
+/* ---------- slide 4 ---------- */
+#s4 .top{text-align:center}
+#s4 .top .kicker{justify-content:center}
+#s4 .duo{position:absolute;left:0;right:0;top:300px;height:330px}
+#s4 .node{position:absolute;top:0;width:280px;height:280px;border-radius:50%;display:grid;place-items:center}
+#s4 .node.a{left:300px}#s4 .node.b{right:300px;overflow:hidden}
+#s4 .node.a .ic{font-size:110px;color:#dff6ff;stroke-width:1.1}
+#s4 .node.b img{position:absolute;inset:0}
+#s4 .node.b:not(.noimg)>.ic{display:none}
+#s4 .node .name{position:absolute;bottom:-46px;left:0;right:0;text-align:center;font:600 18px Manrope,"Segoe UI",sans-serif}
+#s4 .range{position:absolute;left:50%;top:140px;width:880px;height:880px;margin:-440px 0 0 -440px;border-radius:50%;
+  border:1px dashed rgba(56,225,255,.18);pointer-events:none}
+#s4 .link{position:absolute;left:580px;right:580px;top:110px;height:60px}
+#s4 .dist{position:absolute;left:0;right:0;top:-8px;text-align:center;font:500 15px Manrope,"Segoe UI",sans-serif;color:var(--c2);letter-spacing:.02em}
+#s4 .stats{position:absolute;left:110px;right:110px;bottom:80px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+#s4 .stats div{padding:22px 24px;border-radius:22px}
+#s4 .stats b{display:block;font:500 30px/1.1 Unbounded,"Segoe UI",sans-serif;letter-spacing:-.02em}
+#s4 .stats span{display:block;margin-top:10px;font:500 15px/1.4 Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+
+/* ---------- slide 5 ---------- */
+#s5 .ph{position:absolute;right:0;top:0;bottom:0;width:640px;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 35%);mask:linear-gradient(90deg,transparent,#000 35%)}
+#s5 .col{position:absolute;left:110px;top:90px;width:900px}
+#s5 .chain{position:absolute;left:110px;top:370px;width:900px;height:170px}
+#s5 .step{position:absolute;top:0;width:150px;text-align:center}
+#s5 .step .icw{width:96px;height:96px;margin:0 auto;border-radius:28px;display:grid;place-items:center}
+#s5 .step .ic{font-size:42px;color:#dff6ff}
+#s5 .step b{display:block;margin-top:16px;font:600 17px Manrope,"Segoe UI",sans-serif}
+#s5 .step small{display:block;margin-top:4px;font:500 13px Manrope,"Segoe UI",sans-serif;color:var(--dim)}
+#s5 .hex{position:absolute;left:110px;bottom:70px;width:900px;height:230px;border-radius:26px;overflow:hidden}
+#s5 .hex .cap{position:absolute;right:22px;top:20px;text-align:right;font:500 14px/1.45 Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+#s5 .hex .cap b{display:block;color:var(--ink);font:600 17px Manrope,"Segoe UI",sans-serif}
+
+/* ---------- slide 6 ---------- */
+#s6 .cards{position:absolute;left:110px;right:110px;top:300px;bottom:80px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cmp{padding:34px 34px 30px;display:flex;flex-direction:column}
+.cmp header{display:flex;align-items:center;gap:16px}
+.cmp header .ic{font-size:30px;color:var(--c2)}
+.cmp header b{font:600 28px Manrope,"Segoe UI",sans-serif;letter-spacing:-.02em}
+.cmp .row{margin-top:28px}
+.cmp .row small{display:flex;justify-content:space-between;font:500 14px Manrope,"Segoe UI",sans-serif;color:var(--dim)}
+.cmp .row small em{font-style:normal;color:var(--ink);font-weight:600}
+.meter{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--c1),var(--c2));
+  box-shadow:0 0 18px var(--c2);transition:width 1.4s var(--ease)}
+.active .meter i{width:var(--w);transition-delay:calc(var(--d,0) * 110ms + 600ms)}
+.meter.warm i{background:linear-gradient(90deg,var(--c3),#ff7ad9);box-shadow:0 0 18px #c47dff}
+.cmp .use{margin-top:auto;padding-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- slide 7 ---------- */
+#s7 .head{display:flex;justify-content:space-between;align-items:flex-end}
+#s7 .head .lead{text-align:right;max-width:420px;margin:0}
+#s7 .bento{position:absolute;left:110px;right:110px;top:290px;bottom:80px;display:grid;
+  grid-template-columns:1.35fr 1fr 1fr 1.35fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:18px}
+.dev{border-radius:24px;border:1px solid var(--glass-b)}
+.dev .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;color:rgba(160,210,255,.35)}
+.dev img{position:absolute;inset:0;z-index:1}
+.dev .meta{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:18px 18px 16px;
+  background:linear-gradient(transparent,rgba(3,6,14,.92))}
+.dev .meta b{display:block;font:600 19px Manrope,"Segoe UI",sans-serif;margin-bottom:10px}
+.dev .meta .tag{padding:5px 8px;font-size:12px;margin:0 4px 4px 0}
+.dev::after{z-index:2}
+.dev:hover img{filter:grayscale(.2) contrast(1.05) brightness(.95);transform:scale(1.05)}
+
+/* ---------- slide 8 ---------- */
+#s8 .grid{position:absolute;left:110px;right:110px;top:250px;height:470px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:18px}
+.fact{padding:26px 28px;position:relative;overflow:hidden}
+.fact b{display:block;font:500 38px/1 Unbounded,"Segoe UI",sans-serif;letter-spacing:-.02em}
+.fact p{margin-top:14px;font:500 17px/1.45 Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+.fact p strong{color:var(--ink);font-weight:600}
+.fact.bg{padding:0}
+.fact.bg .photo{position:absolute;inset:0}
+.fact.bg .photo img{filter:grayscale(1) contrast(1.15) brightness(1.1);transform:scale(1.12);transition:filter 1s var(--ease),transform 2.6s var(--ease)}
+.fact.bg.on .photo img{transform:scale(1)}
+.fact.bg .in{position:absolute;inset:0;z-index:3;padding:26px 28px;background:linear-gradient(100deg,rgba(3,6,14,.9) 30%,rgba(3,6,14,.25))}
+.fact .rune{font-size:44px;font-family:"Segoe UI Historic","Noto Sans Runic",Manrope,sans-serif;color:var(--c2)}
+#s8 .final{position:absolute;left:110px;right:110px;bottom:70px;text-align:center;font:500 30px/1.35 Manrope,"Segoe UI",sans-serif;letter-spacing:-.01em}
+
+/* ---------- UI ---------- */
+.ui{position:fixed;z-index:10;display:flex;align-items:center;gap:10px;font:600 13px Manrope,"Segoe UI",sans-serif;color:var(--dim)}
+#count{left:28px;bottom:24px;letter-spacing:.12em}
+#count b{color:var(--ink)}
+#ctrl{right:24px;bottom:18px}
+#ctrl button{all:unset;cursor:pointer;height:38px;min-width:38px;padding:0 12px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--glass-b);color:var(--ink);font:600 13px Manrope,"Segoe UI",sans-serif;transition:.3s}
+#ctrl button:hover{background:rgba(56,225,255,.14)}
+#ctrl button:focus-visible{outline:2px solid var(--c2)}
+#bar{position:fixed;left:0;top:0;height:2px;z-index:10;background:linear-gradient(90deg,var(--c1),var(--c2));
+  box-shadow:0 0 14px var(--c2);transition:width .9s var(--ease)}
+.drawer{position:fixed;left:50%;bottom:72px;z-index:11;width:min(980px,92vw);max-height:46vh;overflow:auto;padding:26px 32px;
+  transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.6s var(--ease);background:rgba(8,14,30,.82)}
+.drawer.open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.drawer h3{font:600 13px Manrope,"Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c2);margin-bottom:14px}
+.drawer p{font:400 18px/1.6 Manrope,"Segoe UI",sans-serif;color:#dbe7ff;margin-bottom:12px}
+.drawer li{font:400 14px/1.6 Manrope,"Segoe UI",sans-serif;color:var(--mute);list-style:none;margin-bottom:6px}
+.drawer a{color:#9fd8ff}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="net"></canvas>
+<div class="vignette"></div>
+<div id="bar"></div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2" width="11" height="20" rx="2.6"/><path d="M10.5 18.5h3"/></symbol>
+ <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 13 6 6.5M17 13l1-6.5M7 16.5h.01M10 16.5h.01M15 16.5h3"/><path d="M9.5 6.2a4 4 0 0 1 5 0M8 4.3a6.5 6.5 0 0 1 8 0"/></symbol>
+ <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19.5h20"/></symbol>
+ <symbol id="i-sat" viewBox="0 0 24 24"><rect x="9.5" y="8.5" width="5" height="6" rx="1"/><rect x="2" y="9.5" width="6" height="4" rx=".6"/><rect x="16" y="9.5" width="6" height="4" rx=".6"/><path d="M8 11.5h1.5M14.5 11.5H16M12 14.5v3M9 21a3 3 0 0 1 6 0"/></symbol>
+ <symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4"/><path d="M12 7.5 7.5 22M12 7.5 16.5 22M9.3 15h5.4M8.4 18.6h7.2M8.3 2.8a5 5 0 0 0 0 6.4M15.7 2.8a5 5 0 0 1 0 6.4M5.6 1a8 8 0 0 0 0 10M18.4 1a8 8 0 0 1 0 10"/></symbol>
+ <symbol id="i-buds" viewBox="0 0 24 24"><path d="M7 3.5a3.5 3.5 0 0 0-3.5 3.5c0 1.9 1.6 3.5 3.5 3.5V19a1.5 1.5 0 0 0 3 0V7A3.5 3.5 0 0 0 7 3.5zM17 3.5A3.5 3.5 0 0 1 20.5 7c0 1.9-1.6 3.5-3.5 3.5V19a1.5 1.5 0 0 1-3 0V7a3.5 3.5 0 0 1 3-3.5z"/></symbol>
+ <symbol id="i-watch" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="m9 6 .8-4h4.4L15 6M9 18l.8 4h4.4L15 18M12 9.5V12l1.5 1.5"/></symbol>
+ <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+ <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15.5 5 9.6A2 2 0 0 1 6.9 8.2h10.2a2 2 0 0 1 1.9 1.4l2 5.9V19H3z"/><path d="M3 15.5h18M6.5 19v1.5M17.5 19v1.5"/><circle cx="7" cy="17.2" r=".6"/><circle cx="17" cy="17.2" r=".6"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9.5 15.5a3.5 3.5 0 0 1 5 0M8 13.3a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r=".7"/></symbol>
+ <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.6 7l-.6 1.4a2.5 2.5 0 0 1-4.2.4L15 15H9l-1.8 1.8a2.5 2.5 0 0 1-4.2-.4L2.4 15A5 5 0 0 1 7 8z"/><path d="M7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+ <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="1.6"/><rect x="4" y="13.5" width="16" height="7" rx="1.6"/><path d="M7.5 7h.01M7.5 17h.01M11 7h5.5M11 17h5.5"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.3a10.5 10.5 0 0 1 14 0M8.5 15.8a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.3" r=".9"/></symbol>
+ <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4.5v-19L17 7 7 17"/></symbol>
+</svg>
+
+<main id="stage">
+
+<!-- ============ 1. TITLE ============ -->
+<section class="slide" id="s1" data-title="Титул">
+  <div class="earth photo px" style="--k:-8"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/ISS-62_City_lights_at_the_intersection_of_Europe_and_Asia.jpg/1920px-ISS-62_City_lights_at_the_intersection_of_Europe_and_Asia.jpg" alt="Нічна Земля з орбіти" onerror="this.parentNode.classList.add('noimg')"></div>
+  <div class="rings"><i></i><i></i><i></i><i></i></div>
+  <svg class="links r" style="--d:6" viewBox="0 0 1600 900" fill="none">
+    <g stroke="rgba(56,225,255,.35)" stroke-width="1.2" class="flow">
+      <path d="M380 235 C 560 260, 640 330, 800 410"/><path d="M1220 235 C 1040 260, 960 330, 800 410"/>
+      <path d="M380 660 C 560 640, 640 500, 800 410"/><path d="M1220 660 C 1040 640, 960 500, 800 410"/>
+    </g>
+  </svg>
+  <div class="chip glass r px" style="left:130px;top:190px;--d:7;--k:18"><div class="icw"><svg class="ic"><use href="#i-router"/></svg></div><div><b>Wi‑Fi</b><small>2,4 · 5 ГГц</small></div></div>
+  <div class="chip glass r px" style="right:130px;top:190px;--d:8;--k:24"><div class="icw"><svg class="ic"><use href="#i-sat"/></svg></div><div><b>GPS</b><small>1,575 ГГц · орбіта 20 200 км</small></div></div>
+  <div class="chip glass r px" style="left:150px;bottom:190px;--d:9;--k:14"><div class="icw"><svg class="ic"><use href="#i-buds"/></svg></div><div><b>Bluetooth</b><small>2,4 ГГц · ~10 м</small></div></div>
+  <div class="chip glass r px" style="right:150px;bottom:190px;--d:10;--k:20"><div class="icw"><svg class="ic"><use href="#i-phone"/></svg></div><div><b>4G / 5G</b><small>до кількох км від вишки</small></div></div>
+  <div class="hero">
+    <div class="kicker r" style="--d:1">Фізика · Електромагнітні хвилі навколо нас</div>
+    <h1 class="r" style="--d:2">Як працюють<br><span class="grad">Wi‑Fi, Bluetooth</span><br>і мобільний зв'язок</h1>
+  </div>
+  <div class="hint r" style="--d:12">→ або пробіл, щоб почати</div>
+  <aside class="notes">
+    <p>Тема моєї доповіді — як працюють Wi‑Fi, Bluetooth і мобільний зв'язок.</p>
+    <p>Ми користуємося цими технологіями щодня і майже не помічаємо їх. Телефон підключений до мобільної мережі, вдома — до Wi‑Fi, навушники працюють через Bluetooth. І все це без жодного дроту між пристроями.</p>
+    <p>У доповіді я розгляну, що об'єднує ці три технології, як працює кожна з них, чим вони відрізняються і де ми стикаємося з ними в повсякденному житті. В основі всіх трьох лежить одне фізичне явище — електромагнітні хвилі.</p>
+  </aside>
+</section>
+
+<!-- ============ 2. COMMON ============ -->
+<section class="slide" id="s2" data-title="Що їх об'єднує">
+  <div class="kicker r" style="--d:0">01 — Що спільного</div>
+  <h2 class="r" style="--d:1">Усе це — <span class="grad">радіохвилі</span></h2>
+  <p class="lead r" style="--d:2">Та сама природа, що й у світла. Тільки хвилі довші — і ми їх не бачимо.</p>
+
+  <svg class="scheme r z" style="--d:3" viewBox="0 0 1380 300" fill="none">
+    <defs>
+      <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#8a7dff"/></linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="4"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- transmitter -->
+    <path class="arc" d="M200 110 a 40 40 0 0 1 0 80"/><path class="arc" d="M200 110 a 40 40 0 0 1 0 80"/><path class="arc" d="M200 110 a 40 40 0 0 1 0 80"/>
+    <circle cx="140" cy="150" r="62" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/>
+    <svg x="108" y="118" width="64" height="64" class="ic" style="color:#dff6ff;stroke-width:1.2"><use href="#i-tower"/></svg>
+    <text class="lbl" x="140" y="246" text-anchor="middle">Передавач</text>
+    <text class="lbl2" x="140" y="268" text-anchor="middle">струм в антені → хвиля</text>
+    <!-- wave -->
+    <path id="wpath" d="M250 150 q 31 -70 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0" stroke="url(#wg)" stroke-width="2.4" opacity=".35"/>
+    <path d="M250 150 q 31 -70 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0 t 62 0" stroke="url(#wg)" stroke-width="2.4" class="flow" filter="url(#glow)"/>
+    <circle r="7" fill="#fff" filter="url(#glow)"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#wpath"/></animateMotion></circle>
+    <text class="lbl" x="684" y="246" text-anchor="middle">Електромагнітна хвиля</text>
+    <text class="lbl2" x="684" y="268" text-anchor="middle">≈ 300 000 км/с · дані «зашиті» у зміни хвилі</text>
+    <!-- receiver -->
+    <circle cx="1240" cy="150" r="62" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/>
+    <svg x="1208" y="118" width="64" height="64" class="ic" style="color:#dff6ff;stroke-width:1.2"><use href="#i-phone"/></svg>
+    <text class="lbl" x="1240" y="246" text-anchor="middle">Приймач</text>
+    <text class="lbl2" x="1240" y="268" text-anchor="middle">хвиля → струм → дані</text>
+  </svg>
+
+  <div class="spectrum" data-step="1">
+    <div class="sp-head"><span>Усі електромагнітні хвилі</span><span>довші хвилі ⟵ ⟶ коротші хвилі</span></div>
+    <svg width="0" height="0" style="position:absolute"><linearGradient id="rainbow"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".3" stop-color="#ffc400"/><stop offset=".55" stop-color="#3ee07a"/><stop offset=".8" stop-color="#2fb4ff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></svg>
+    <div class="cells">
+      <div class="cell hot"><em>наші технології тут</em><svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none"><path d="M0 16 q 32.50 -12 65.00 0 t 65.00 0 t 65.00 0 t 65.00 0" stroke="#38e1ff" stroke-width="2.2"/></svg><b>Радіохвилі</b><span>Wi‑Fi, Bluetooth, 4G/5G, GPS</span><small>від сантиметрів до кілометрів</small></div>
+      <div class="cell "><svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none"><path d="M0 16 q 13.00 -12 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0 t 26.00 0" stroke="#ff5a5a" stroke-width="2.2"/></svg><b>Інфрачервоні</b><span>пульт від телевізора, тепло</span><small>тонші за волосину</small></div>
+      <div class="cell "><svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none"><path d="M0 16 q 7.22 -12 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0 t 14.44 0" stroke="url(#rainbow)" stroke-width="2.2"/></svg><b>Видиме світло</b><span>усе, що бачать наші очі</span><small>у 100 разів тонші за волосину</small></div>
+      <div class="cell "><svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none"><path d="M0 16 q 4.64 -12 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0 t 9.29 0" stroke="#a06bff" stroke-width="2.2"/></svg><b>Ультрафіолет</b><span>сонячна засмага</span><small>ще коротші</small></div>
+      <div class="cell "><svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none"><path d="M0 16 q 2.95 -12 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0 t 5.91 0" stroke="#cfd8ff" stroke-width="2.2"/></svg><b>Рентген</b><span>знімок у лікарні</span><small>розміром з атом</small></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Отже, що їх об'єднує? Усі три технології передають інформацію за допомогою електромагнітних хвиль, а точніше — радіохвиль. Це та сама природа, що й у світла. Різниця лише в довжині хвилі: у світла вона крихітна, а в Wi‑Fi — сантиметри. Тому світло ми бачимо, а Wi‑Fi — ні.</p>
+    <p>Як це працює? Ліворуч — передавач. У його антені дуже швидко «туди-сюди» бігає струм, мільярди разів на секунду. Навколо антени через це виникає хвиля, яка розходиться в усі боки зі швидкістю світла — триста тисяч кілометрів за секунду.</p>
+    <p>Праворуч — приймач, наприклад ваш телефон. Хвиля долітає до його антени й наводить там дуже слабенький струм. Телефон його ловить і розшифровує. А самі дані — нулі й одиниці — закодовані в тому, як саме змінюється хвиля: трохи сильніше, трохи слабше, трохи зсунута.</p>
+    <p>[клік] А ось уся «родина» електромагнітних хвиль — від найдовших до найкоротших. Ліворуч радіохвилі: їхня довжина від кількох сантиметрів до кілометрів. Саме тут живуть Wi‑Fi, Bluetooth і мобільний зв'язок. Далі інфрачервоні — ними, наприклад, працює пульт від телевізора. Потім видиме світло — єдина частина, яку бачать наші очі. Далі ультрафіолет, від якого ми засмагаємо, і рентген, яким роблять знімки в лікарні. По суті, це одне й те саме явище, просто хвилі різної довжини.</p>
+  </aside>
+</section>
+
+<!-- ============ 3. WI-FI ============ -->
+<section class="slide" id="s3" data-title="Wi‑Fi">
+  <div class="col">
+    <div class="kicker r" style="--d:0">02 — Wi‑Fi</div>
+    <h2 class="r" style="--d:1">Інтернет,<br><span class="grad">розлитий у повітрі</span></h2>
+    <div class="pts">
+      <div class="pt r" style="--d:2"><i>01</i><div><b>Роутер — перекладач</b><span>Кабель від провайдера → радіохвилі для всієї квартири</span></div></div>
+      <div class="pt r" style="--d:3"><i>02</i><div><b>Стіни «з'їдають» сигнал</b><span>Бетон і метал поглинають та відбивають хвилю</span></div></div>
+      <div class="pt r" style="--d:4"><i>03</i><div><b>Два діапазони</b><span>2,4 ГГц — далі. 5 ГГц — швидше.</span></div></div>
+    </div>
+  </div>
+  <div class="router glass photo r" style="--d:5"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Mikrotik_RB951Ui-2HnD.jpg/960px-Mikrotik_RB951Ui-2HnD.jpg" alt="Wi‑Fi роутер" onerror="this.parentNode.classList.add('noimg')"><div class="cap">Дводіапазонний роутер</div></div>
+
+  <div class="panel glass r z" style="--d:3" id="wifiPanel">
+    <header>
+      <div class="seg" role="tablist" aria-label="Діапазон Wi‑Fi">
+        <button class="on" data-band="24" role="tab" aria-selected="true">2,4 ГГц</button>
+        <button data-band="5" role="tab" aria-selected="false">5 ГГц</button>
+      </div>
+      <small>натисніть, щоб порівняти</small>
+    </header>
+    <svg id="wifi" viewBox="0 0 700 470" fill="none">
+      <defs>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v8" stroke="rgba(180,200,255,.28)" stroke-width="2"/></pattern>
+        <clipPath id="front"><rect x="0" y="0" width="318" height="470"/></clipPath>
+        <clipPath id="back"><rect x="344" y="0" width="400" height="470"/></clipPath>
+        
+      </defs>
+      <g clip-path="url(#front)"><circle class="ring" cx="110" cy="235" r="560"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.25)"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.5)"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.75)"/></g>
+      <g clip-path="url(#back)" class="behind"><circle class="ring" cx="110" cy="235" r="560"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.25)"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.5)"/><circle class="ring" cx="110" cy="235" r="560" style="animation-delay:calc(var(--wt,3.2s) * -.75)"/></g>
+      <!-- router -->
+      <circle cx="110" cy="235" r="50" fill="rgba(8,16,34,.9)" stroke="rgba(255,255,255,.16)"/>
+      <svg x="82" y="207" width="56" height="56" class="ic" style="color:#fff;stroke-width:1.2"><use href="#i-router"/></svg>
+      <text class="lbl" x="110" y="315" text-anchor="middle">Роутер</text>
+      <!-- wall -->
+      <rect x="318" y="40" width="26" height="390" rx="4" fill="url(#hatch)" stroke="rgba(180,200,255,.3)"/>
+      <text class="lbl2" x="331" y="28" text-anchor="middle">стіна</text>
+      <!-- laptop (same room) -->
+      <circle cx="215" cy="100" r="38" fill="rgba(8,16,34,.9)" stroke="rgba(255,255,255,.16)"/>
+      <svg x="195" y="80" width="40" height="40" class="ic" style="color:#fff;stroke-width:1.3"><use href="#i-laptop"/></svg>
+      <g class="bars" data-n="4" transform="translate(196 150)"><rect x="0" y="12" width="6" height="6" rx="1"/><rect x="10" y="8" width="6" height="10" rx="1"/><rect x="20" y="4" width="6" height="14" rx="1"/><rect x="30" y="0" width="6" height="18" rx="1"/></g>
+      <text class="lbl2" x="215" y="190" text-anchor="middle">ноутбук</text>
+      <!-- laptop behind wall -->
+      <circle cx="470" cy="150" r="38" fill="rgba(8,16,34,.9)" stroke="rgba(255,255,255,.16)"/>
+      <svg x="450" y="130" width="40" height="40" class="ic" style="color:#fff;stroke-width:1.3"><use href="#i-laptop"/></svg>
+      <g class="bars" id="barsA" transform="translate(451 200)"><rect x="0" y="12" width="6" height="6" rx="1"/><rect x="10" y="8" width="6" height="10" rx="1"/><rect x="20" y="4" width="6" height="14" rx="1"/><rect x="30" y="0" width="6" height="18" rx="1"/></g>
+      <text class="lbl2" x="470" y="240" text-anchor="middle">за стіною</text>
+      <!-- phone far -->
+      <circle cx="610" cy="340" r="38" fill="rgba(8,16,34,.9)" stroke="rgba(255,255,255,.16)"/>
+      <svg x="590" y="320" width="40" height="40" class="ic" style="color:#fff;stroke-width:1.3"><use href="#i-phone"/></svg>
+      <g class="bars" id="barsB" transform="translate(591 390)"><rect x="0" y="12" width="6" height="6" rx="1"/><rect x="10" y="8" width="6" height="10" rx="1"/><rect x="20" y="4" width="6" height="14" rx="1"/><rect x="30" y="0" width="6" height="18" rx="1"/></g>
+      <text class="lbl2" x="610" y="430" text-anchor="middle">дальня кімната</text>
+    </svg>
+    <div class="facts">
+      <div><small>Довжина хвилі</small><b id="fL">≈ 12,5 см</b></div>
+      <div><small>Крізь стіни</small><b id="fW">Проходить краще</b></div>
+      <div><small>Швидкість</small><b id="fS">Нижча, ефір тісний</b></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Почнемо з Wi‑Fi. Роутер — це такий перекладач. З одного боку до нього заходить інтернет по кабелю від провайдера. А з іншого — він перетворює ці дані на радіохвилі й роздає всім: ноутбуку, телефону, телевізору. Працює це в обидва боки: ваш телефон теж має маленький передавач і весь час «відповідає» роутеру.</p>
+    <p>Чому в дальній кімнаті ловить гірше? По-перше, хвиля розходиться в усі боки, і чим далі — тим на більшу площу «розмазується» енергія. А по-друге, стіни. Бетон, цегла, а особливо металева арматура, дзеркала, навіть акваріум — усе це частину сигналу поглинає, а частину відбиває назад.</p>
+    <p>Тепер про 2,4 і 5 гігагерц. [перемикаю на 2,4] На 2,4 хвилі довші, близько дванадцяти сантиметрів. Вони краще проходять крізь перешкоди й дістають далі. Але цей діапазон дуже тісний: там сидять і сусідські роутери, і Bluetooth, і навіть мікрохвильовка.</p>
+    <p>[перемикаю на 5] На 5 гігагерц хвилі коротші, приблизно шість сантиметрів. Тут більше вільних каналів і вища швидкість, але стіни ці хвилі долають гірше — бачите, за стіною сигнал майже зник. Тому сучасні роутери працюють в обох діапазонах одночасно, а телефон сам обирає, де йому краще.</p>
+  </aside>
+</section>
+
+<!-- ============ 4. BLUETOOTH ============ -->
+<section class="slide" id="s4" data-title="Bluetooth">
+  <div class="top">
+    <div class="kicker r" style="--d:0">03 — Bluetooth</div>
+    <h2 class="r" style="--d:1">Близько. Напряму. <span class="grad">Майже без енергії.</span></h2>
+  </div>
+  <div class="range r z" style="--d:4"></div>
+  <div class="duo">
+    <div class="node a glass r z px" style="--d:2;--k:-10"><svg class="ic"><use href="#i-phone"/></svg><div class="name">Телефон</div></div>
+    <div class="link r" style="--d:4">
+      <div class="dist">≈ 10 м</div>
+      <svg viewBox="0 0 440 60" width="100%" height="60" fill="none" preserveAspectRatio="none">
+        <path d="M0 30H440" stroke="rgba(56,225,255,.25)" stroke-width="1.5"/>
+        <path d="M0 30H440" stroke="#38e1ff" stroke-width="2" class="flow"/>
+        <circle r="5" cy="30" fill="#fff"><animate attributeName="cx" values="0;440" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" repeatCount="indefinite"/></circle>
+        <circle r="5" cy="30" fill="#8a7dff"><animate attributeName="cx" values="440;0" dur="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="2.1s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="node b glass photo r z px" style="--d:3;--k:10"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/AirPods_3.jpg/960px-AirPods_3.jpg" alt="Бездротові навушники" onerror="this.parentNode.classList.add('noimg')"><svg class="ic" style="font-size:100px;color:#dff6ff;stroke-width:1.1;position:relative;z-index:1;opacity:var(--fb,1)"><use href="#i-buds"/></svg></div>
+    <div style="position:absolute;right:300px;width:280px;top:326px;text-align:center;font:600 18px Manrope,Segoe UI,sans-serif" class="r">Навушники</div>
+  </div>
+  <div class="stats">
+    <div class="glass r" style="--d:6"><b>~10 м</b><span>дальність — вистачає на кімнату</span></div>
+    <div class="glass r" style="--d:7"><b>~2,5 мВт</b><span>потужність сигналу. У Wi‑Fi — до 100 мВт</span></div>
+    <div class="glass r" style="--d:8"><b>1600 / с</b><span>стрибків частотою, щоб не заважати Wi‑Fi</span></div>
+    <div class="glass r" style="--d:9"><b>0 роутерів</b><span>пристрої з'єднуються напряму, «парою»</span></div>
+  </div>
+  <aside class="notes">
+    <p>Bluetooth вирішує зовсім іншу задачу. Йому не треба роздавати інтернет на всю квартиру. Йому треба з'єднати два пристрої, які лежать поруч: телефон і навушники, телефон і колонку, ноутбук і мишку.</p>
+    <p>Тому він «говорить» дуже тихо — приблизно на десять метрів. Потужність сигналу в десятки разів менша, ніж у Wi‑Fi. А тихо говорити — значить мало витрачати енергії. Саме тому крихітні навушники працюють кілька годин від батарейки розміром із ґудзик, а фітнес-браслет на Bluetooth Low Energy може прожити тиждень на одному заряді.</p>
+    <p>Цікаво, що Bluetooth сидить у тому самому діапазоні 2,4 гігагерца, що й Wi‑Fi. Щоб не заважати сусідам, він весь час перестрибує з частоти на частоту — до тисячі шестисот разів на секунду. Якщо одна частота зайнята, він просто вже на іншій.</p>
+    <p>І головна відмінність від Wi‑Fi: Bluetooth не потрібен роутер. Пристрої знаходять один одного напряму, ви створюєте пару — і все, вони пам'ятають одне одного.</p>
+  </aside>
+</section>
+
+<!-- ============ 5. MOBILE ============ -->
+<section class="slide" id="s5" data-title="Мобільний зв'язок">
+  <div class="ph photo r" style="--d:0"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Mobile_phone_base_stations_in_R%C3%A9union_Island.jpg/960px-Mobile_phone_base_stations_in_R%C3%A9union_Island.jpg" alt="Базові станції мобільного зв'язку" onerror="this.parentNode.classList.add('noimg')"></div>
+  <div class="col">
+    <div class="kicker r" style="--d:1">04 — Мобільний зв'язок</div>
+    <h2 class="r" style="--d:2">Місто, поділене<br>на <span class="grad">соти</span></h2>
+    <p class="lead r" style="--d:3">Кожна вишка обслуговує свою ділянку. Звідси й назва — стільниковий зв'язок.</p>
+  </div>
+  <div class="chain">
+    <svg style="position:absolute;left:75px;top:48px;width:675px;height:4px;overflow:visible" fill="none" class="r" style="--d:8">
+      <path d="M0 0H675" stroke="rgba(56,225,255,.2)" stroke-width="2"/>
+      <path d="M0 0H675" stroke="#38e1ff" stroke-width="2" class="flow"/>
+      <circle r="5" cy="0" fill="#fff"><animate attributeName="cx" values="0;675" dur="2.6s" repeatCount="indefinite"/></circle>
+    </svg>
+    <div class="step r" style="left:0;--d:4"><div class="icw glass"><svg class="ic"><use href="#i-phone"/></svg></div><b>Смартфон</b><small>радіо ↓</small></div>
+    <div class="step r" style="left:225px;--d:5"><div class="icw glass"><svg class="ic"><use href="#i-tower"/></svg></div><b>Вишка</b><small>оптоволокно ↓</small></div>
+    <div class="step r" style="left:450px;--d:6"><div class="icw glass"><svg class="ic"><use href="#i-server"/></svg></div><b>Оператор</b><small>перевіряє SIM</small></div>
+    <div class="step r" style="left:675px;--d:7"><div class="icw glass"><svg class="ic"><use href="#i-globe"/></svg></div><b>Інтернет</b><small>і назад тим самим шляхом</small></div>
+  </div>
+  <div class="hex glass r" style="--d:9">
+    <svg viewBox="0 0 900 230" width="100%" height="100%" fill="none">
+      <defs>
+        <pattern id="hexp" width="96" height="166" patternUnits="userSpaceOnUse" patternTransform="translate(-10 -40)">
+          <path d="M48 0 96 28v55L48 111 0 83V28zM48 111v55M0 83l-48 28M96 83l48 28" stroke="rgba(120,170,255,.22)" stroke-width="1.2"/>
+          <circle cx="48" cy="55" r="3" fill="#38e1ff"/>
+        </pattern>
+        <radialGradient id="cellA"><stop offset="0" stop-color="rgba(56,225,255,.35)"/><stop offset="1" stop-color="rgba(56,225,255,0)"/></radialGradient>
+      </defs>
+      <rect width="900" height="230" fill="url(#hexp)"/>
+      <path id="drive" d="M40 190 C 200 150, 300 80, 460 110 S 640 60, 700 40" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 6"/>
+      <g><circle r="34" fill="url(#cellA)"/><circle r="6" fill="#fff"/><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#drive"/></animateMotion></g>
+    </svg>
+    <div class="cap"><b>Хендовер</b>телефон у дорозі сам<br>перемикається між вишками</div>
+  </div>
+  <aside class="notes">
+    <p>Тепер мобільний зв'язок, і тут масштаб уже зовсім інший. Ви точно бачили такі щогли біля доріг або антени на дахах будинків — це базові станції. Кожна з них обслуговує свою ділянку — її називають сотою. Якщо намалювати карту покриття, вона схожа на бджолині соти. Звідси й назва — стільниковий зв'язок.</p>
+    <p>Що відбувається, коли ви відкриваєте сайт? Телефон по радіо зв'язується з найближчою вишкою. А от далі сигнал іде вже здебільшого не повітрям, а кабелями, часто оптоволоконними, — до обладнання оператора. Оператор перевіряє, що це саме ваша SIM-карта, що у вас є інтернет, — і випускає дані в мережу. Відповідь повертається тим самим шляхом.</p>
+    <p>А найцікавіше видно внизу. Коли ви їдете в машині чи в потязі, телефон весь час переходить від однієї вишки до іншої. Розмова не обривається, відео не зупиняється, ви цього навіть не помічаєте. Це називається хендовер — «передача» з рук у руки.</p>
+  </aside>
+</section>
+
+<!-- ============ 6. COMPARE ============ -->
+<section class="slide" id="s6" data-title="Порівняння">
+  <div class="kicker r" style="--d:0">05 — Порівняння</div>
+  <h2 class="r" style="--d:1">Немає «найкращої». <span class="grad">Кожна — під свою задачу.</span></h2>
+  <div class="cards">
+    <div class="cmp glass r" style="--d:2">
+      <header><svg class="ic"><use href="#i-bt"/></svg><b>Bluetooth</b></header>
+      <div class="row"><small>Дальність <em>~10 м</em></small><div class="meter"><i style="--w:12%"></i></div></div>
+      <div class="row"><small>Швидкість <em>1–3 Мбіт/с</em></small><div class="meter"><i style="--w:8%"></i></div></div>
+      <div class="row"><small>Енергоспоживання <em>дуже низьке</em></small><div class="meter warm"><i style="--w:12%"></i></div></div>
+      <div class="use"><span class="tag">навушники</span><span class="tag">годинник</span><span class="tag">колонка</span><span class="tag">мишка</span></div>
+    </div>
+    <div class="cmp glass r" style="--d:4">
+      <header><svg class="ic"><use href="#i-wifi"/></svg><b>Wi‑Fi</b></header>
+      <div class="row"><small>Дальність <em>30–50 м</em></small><div class="meter"><i style="--w:38%"></i></div></div>
+      <div class="row"><small>Швидкість <em>сотні Мбіт/с – Гбіт/с</em></small><div class="meter"><i style="--w:95%"></i></div></div>
+      <div class="row"><small>Енергоспоживання <em>середнє</em></small><div class="meter warm"><i style="--w:50%"></i></div></div>
+      <div class="use"><span class="tag">дім</span><span class="tag">школа</span><span class="tag">офіс</span><span class="tag">кафе</span></div>
+    </div>
+    <div class="cmp glass r" style="--d:6">
+      <header><svg class="ic"><use href="#i-tower"/></svg><b>4G / 5G</b></header>
+      <div class="row"><small>Дальність <em>кілометри</em></small><div class="meter"><i style="--w:100%"></i></div></div>
+      <div class="row"><small>Швидкість <em>4G: десятки · 5G: сотні Мбіт/с</em></small><div class="meter"><i style="--w:70%"></i></div></div>
+      <div class="row"><small>Енергоспоживання <em>високе</em></small><div class="meter warm"><i style="--w:85%"></i></div></div>
+      <div class="use"><span class="tag">дорога</span><span class="tag">місто</span><span class="tag">дзвінки</span><span class="tag">усюди</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Давайте поставимо їх поруч. Bluetooth — найближчий і найекономніший, але й найповільніший. Для музики в навушниках чи для годинника цього вистачає з головою, а батарея майже не страждає.</p>
+    <p>Wi‑Fi — це швидкість у межах дому, школи чи офісу. Сучасні роутери видають сотні мегабіт, а то й гігабіти на секунду. Але відійдіть на кілька кімнат — і сигнал помітно падає.</p>
+    <p>Мобільний зв'язок — це свобода. Він працює на кілометри, у дорозі, у полі, у потязі. 5G за швидкістю вже може змагатися з домашнім Wi‑Fi. Але за це ми платимо батареєю: телефону доводиться буквально «кричати» до далекої вишки. Помічали, що в місцях зі слабким сигналом телефон сідає швидше? Ось саме тому.</p>
+    <p>Тож питання не в тому, яка технологія краща. Кожну придумали під свою задачу.</p>
+  </aside>
+</section>
+
+<!-- ============ 7. EVERYDAY ============ -->
+<section class="slide" id="s7" data-title="Щодня навколо нас">
+  <div class="head">
+    <div>
+      <div class="kicker r" style="--d:0">06 — Щодня</div>
+      <h2 class="r" style="--d:1">Вони <span class="grad">«говорять» хвилями</span></h2>
+    </div>
+    <p class="lead r" style="--d:2">У звичайній квартирі — 20–30 пристроїв, що щосекунди обмінюються радіосигналами.</p>
+  </div>
+  <div class="bento">
+    <div class="dev photo r" style="--d:3"><div class="fallback"><svg class="ic"><use href="#i-phone"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Apple_iPhone_15.jpeg/960px-Apple_iPhone_15.jpeg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Смартфон</b><span class="tag">5G</span><span class="tag">Wi‑Fi</span><span class="tag">BT</span><span class="tag">GPS</span><span class="tag">NFC</span></div></div>
+    <div class="dev photo r" style="--d:4"><div class="fallback"><svg class="ic"><use href="#i-watch"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Apple_Watch_%2838811762052%29.jpg/960px-Apple_Watch_%2838811762052%29.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Розумний годинник</b><span class="tag">BT</span><span class="tag">GPS</span><span class="tag">NFC</span></div></div>
+    <div class="dev photo r" style="--d:5"><div class="fallback"><svg class="ic"><use href="#i-laptop"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Macbook_Air_1.jpg/960px-Macbook_Air_1.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Ноутбук</b><span class="tag">Wi‑Fi</span><span class="tag">BT</span></div></div>
+    <div class="dev photo r" style="--d:6"><div class="fallback"><svg class="ic"><use href="#i-tv"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/LG_smart_TV.jpg/960px-LG_smart_TV.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Телевізор</b><span class="tag">Wi‑Fi</span><span class="tag">BT</span></div></div>
+    <div class="dev photo r" style="--d:7"><div class="fallback"><svg class="ic"><use href="#i-car"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tesla_Model_3_interior.jpg/960px-Tesla_Model_3_interior.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Автомобіль</b><span class="tag">4G</span><span class="tag">GPS</span><span class="tag">BT</span></div></div>
+    <div class="dev photo r" style="--d:8"><div class="fallback"><svg class="ic"><use href="#i-buds"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/AirPods_3.jpg/960px-AirPods_3.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Навушники</b><span class="tag">BT</span></div></div>
+    <div class="dev photo r" style="--d:9"><div class="fallback"><svg class="ic"><use href="#i-home"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Harman_Kardon_Invoke_Speaker_-_aerial.jpg/960px-Harman_Kardon_Invoke_Speaker_-_aerial.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Розумний дім</b><span class="tag">Wi‑Fi</span><span class="tag">BT</span><span class="tag">Zigbee</span></div></div>
+    <div class="dev photo r" style="--d:10"><div class="fallback"><svg class="ic"><use href="#i-game"/></svg></div><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PlayStation_5_and_DualSense.jpg/960px-PlayStation_5_and_DualSense.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="meta"><b>Ігрова консоль</b><span class="tag">Wi‑Fi</span><span class="tag">BT-геймпад</span></div></div>
+  </div>
+  <aside class="notes">
+    <p>А тепер просто подивіться навколо. Смартфон — це взагалі радіокомбайн: у ньому одночасно мобільна мережа, Wi‑Fi, Bluetooth, GPS і NFC — та сама штука, якою ви платите телефоном на касі.</p>
+    <p>Годинник постійно синхронізується з телефоном по Bluetooth. Ноутбук і телевізор сидять на Wi‑Fi. Сучасна машина має власну SIM-карту, GPS для навігації та Bluetooth, щоб підключити телефон.</p>
+    <p>Ігрова консоль завантажує ігри через Wi‑Fi, а геймпад у ваших руках з'єднаний із нею по Bluetooth. Розумні лампочки, розетки, камери, пилососи — все це теж радіо.</p>
+    <p>Якщо чесно порахувати, у звичайній квартирі легко набереться двадцять-тридцять пристроїв, які прямо зараз обмінюються радіохвилями. Ми їх просто не бачимо.</p>
+  </aside>
+</section>
+
+<!-- ============ 8. FACTS ============ -->
+<section class="slide" id="s8" data-title="Цікаві факти">
+  <div class="kicker r" style="--d:0">07 — Факти</div>
+  <h2 class="r" style="--d:1">Кілька речей, <span class="grad">які дивують</span></h2>
+  <div class="grid">
+    <div class="fact bg glass" data-step="1"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Jelling_Runestones_KIF_3556.jpg/960px-Jelling_Runestones_KIF_3556.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b class="rune">ᚼ ᛒ</b><p><strong>Bluetooth</strong> названо на честь данського короля Гаральда Синьозубого. Логотип — його ініціали рунами.</p></div></div>
+    <div class="fact bg glass" data-step="2"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Cafe_wifi_sign_in_Christchurch%2C_New_Zealand_%2852385843342%29.jpg/960px-Cafe_wifi_sign_in_Christchurch%2C_New_Zealand_%2852385843342%29.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b>Wi‑Fi ≠</b><p><strong>Не «Wireless Fidelity».</strong> Назву вигадали маркетологи у 1999 році — вона нічого не розшифровується.</p></div></div>
+    <div class="fact bg glass" data-step="3"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Back_view_of_iPhone_15_blue.jpg/960px-Back_view_of_iPhone_15_blue.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b>5 радіо</b><p>працюють у смартфоні <strong>одночасно</strong>: 4G/5G, Wi‑Fi, Bluetooth, GPS і NFC.</p></div></div>
+    <div class="fact bg glass" data-step="4"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Microwave_oven.jpg/960px-Microwave_oven.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b>2,45 ГГц</b><p>частота <strong>мікрохвильовки</strong> — майже як у Wi‑Fi. Тому вона іноді «глушить» інтернет.</p></div></div>
+    <div class="fact bg glass" data-step="5"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/GPS_Satellite_NASA_art-iif.jpg/960px-GPS_Satellite_NASA_art-iif.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b>20 200 км</b><p>висота супутників <strong>GPS</strong>. А телефон ловить їх без жодної антени-тарілки.</p></div></div>
+    <div class="fact bg glass" data-step="6"><div class="photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/OpticFiber.jpg/960px-OpticFiber.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div><div class="in"><b>Світло</b><p>Навіть <strong>«дротовий» інтернет</strong> — це хвилі: оптоволокно передає дані світлом.</p></div></div>
+  </div>
+  <p class="final" data-step="7">Ми рідко помічаємо ці технології,<br>але саме вони <span class="grad">тримають світ на зв'язку щосекунди.</span></p>
+  <aside class="notes">
+    <p>І наостанок — кілька фактів, які мене самого здивували.</p>
+    <p>[клік] Bluetooth назвали на честь данського короля Гаральда Синьозубого, який жив понад тисячу років тому. Він об'єднав ворогуючі племена Данії — а технологія мала об'єднати пристрої різних виробників. Логотип Bluetooth — це дві скандинавські руни, його ініціали. На фото — камені в Єллінгу, один із них поставив сам Гаральд.</p>
+    <p>[клік] Wi‑Fi — зовсім не «Wireless Fidelity», як часто пишуть. Назву в 1999 році придумало брендингове агентство просто тому, що вона звучить легко й запам'ятовується. Розшифровку вже потім доклеїли в рекламі.</p>
+    <p>[клік] Ваш телефон прямо зараз може одночасно тримати зв'язок з вишкою, з роутером, з навушниками, ловити супутники GPS і бути готовим до оплати через NFC. П'ять різних радіо в одному корпусі.</p>
+    <p>[клік] Мікрохвильовка гріє їжу хвилями на частоті приблизно 2,45 гігагерца — майже те саме, що Wi‑Fi на 2,4. Корпус її екранує, але не ідеально, тому, коли вона працює, Wi‑Fi поруч іноді просідає.</p>
+    <p>[клік] Супутники GPS літають на висоті близько двадцяти тисяч кілометрів. А телефон, у якого антена менша за ніготь, ловить їхній сигнал і визначає, де ви, з точністю до кількох метрів.</p>
+    <p>[клік] І навіть «дротовий» інтернет — теж хвилі. Між містами й континентами дані біжать оптоволокном, тобто світлом. А світло — це така сама електромагнітна хвиля, просто дуже коротка.</p>
+    <p>[клік] Тому скажу так: ми рідко помічаємо ці технології, але саме вони тримають світ на зв'язку щосекунди. Дякую.</p>
+  </aside>
+</section>
+</main>
+
+<div class="ui" id="count"><b id="cur">01</b>&nbsp;/ 08 · <span id="ttl"></span></div>
+<div class="ui" id="ctrl">
+  <button id="bFs" title="На весь екран (F)">⛶</button>
+  <button id="bPrev" aria-label="Попередній слайд">‹</button>
+  <button id="bNext" aria-label="Наступний слайд">›</button>
+</div>
+<div class="drawer glass" id="notes"><h3 id="nT"></h3><div id="nB"></div></div>
+<!-- Джерела фото (Wikimedia Commons):
+  Нічна Європа з МКС — NASA, Public domain · Wikimedia Commons
+  Роутер MikroTik — Deavmi, CC BY-SA 3.0 · Wikimedia Commons
+  Навушники AirPods — Yovt, CC0 · Wikimedia Commons
+  Базові станції, Реюньйон — Wikimedia Commons, CC0 · Wikimedia Commons
+  iPhone 15 — Ka Kit Pang, Public domain · Wikimedia Commons
+  Apple Watch — Tim Reckmann, CC BY 2.0 · Wikimedia Commons
+  MacBook Air — Jwale2, CC BY-SA 4.0 · Wikimedia Commons
+  LG Smart TV — LG Electronics, CC BY 2.0 · Wikimedia Commons
+  Салон Tesla Model 3 — Coolomon Tetris, CC BY-SA 4.0 · Wikimedia Commons
+  Розумна колонка Harman Kardon Invoke — Jdubman, CC BY-SA 4.0 · Wikimedia Commons
+  PlayStation 5 і DualSense — Osh33m, CC BY-SA 4.0 · Wikimedia Commons
+  Рунічні камені в Єллінгу — Per Meistrup, CC BY-SA 4.0; Табличка Wi-Fi у кафе — Carlos Pacheco, CC BY 2.0; Задня панель iPhone 15 — メイド理世, CC BY-SA 4.0; Мікрохвильова піч — Apoltix, CC BY-SA 3.0; Супутник GPS — NASA, Public domain; Оптоволокно — Etan J. Tal, CC BY 3.0 · Wikimedia Commons
+  Іконки та схеми — намальовані для цієї презентації (SVG).
+-->
+
+<script>
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>stage.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900));
+addEventListener('resize',fit);fit();
+
+let cur=-1,step=0;
+const steps=s=>Math.max(0,...[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step));
+function paint(){const s=slides[cur];s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step<=step))}
+function go(n,fromEnd){
+  n=Math.max(0,Math.min(slides.length-1,n)); if(n===cur)return;
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('before',i<n)});
+  cur=n; step=fromEnd?steps(slides[n]):0; paint();
+  document.getElementById('cur').textContent=String(n+1).padStart(2,'0');
+  document.getElementById('ttl').textContent=slides[n].dataset.title;
+  document.getElementById('bar').style.width=((n+1)/slides.length*100)+'%';
+  document.getElementById('nT').textContent=`Слайд ${n+1} · ${slides[n].dataset.title} — текст доповідача`;
+  document.getElementById('nB').innerHTML=slides[n].querySelector('.notes').innerHTML;
+  history.replaceState(null,'','#'+(n+1));
+}
+const next=()=>step<steps(slides[cur])?(step++,paint()):go(cur+1);
+const prev=()=>step>0?(step--,paint()):go(cur-1,true);
+const toggle=id=>{const d=document.getElementById(id);d.classList.toggle('open');document.querySelectorAll('.drawer').forEach(x=>x!==d&&x.classList.remove('open'))};
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1,true);
+  else if(e.code==='KeyN')toggle('notes');else if(e.code==='KeyF')fs();
+  else if(e.key==='Escape')document.querySelectorAll('.drawer').forEach(x=>x.classList.remove('open'));
+});
+bNext.onclick=next;bPrev.onclick=prev;bFs.onclick=fs;
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null});
+go((parseInt(location.hash.slice(1))||1)-1);
+
+/* parallax */
+addEventListener('pointermove',e=>{const r=document.documentElement.style;
+  r.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))});
+
+/* Wi-Fi band switch */
+const bands={'24':{wc:'#38e1ff',wt:'3.2s',wa:.5,a:3,b:2,L:'≈ 12,5 см',W:'Проходить краще',S:'Нижча, ефір тісний'},
+             '5':{wc:'#a08cff',wt:'1.7s',wa:.12,a:1,b:0,L:'≈ 6 см',W:'Слабшає сильніше',S:'Вища, більше каналів'}};
+const panel=document.getElementById('wifiPanel');
+function band(k){const b=bands[k];
+  panel.querySelectorAll('.seg button').forEach(x=>{const on=x.dataset.band===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  panel.style.setProperty('--wc',b.wc);panel.style.setProperty('--wt',b.wt);panel.style.setProperty('--wa',b.wa);
+  panel.querySelectorAll('.bars').forEach(g=>{const n=g.id==='barsA'?b.a:g.id==='barsB'?b.b:4;[...g.children].forEach((r,i)=>r.classList.toggle('on',i<n))});
+  fL.textContent=b.L;fW.textContent=b.W;fS.textContent=b.S}
+panel.querySelectorAll('.seg button').forEach(x=>x.onclick=e=>{e.stopPropagation();band(x.dataset.band)});band('24');
+
+/* background network */
+const cv=document.getElementById('net'),cx=cv.getContext('2d');let W,H,P=[];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  P=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}))}
+size();addEventListener('resize',size);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function tick(){
+  cx.clearRect(0,0,W,H);const D=170*devicePixelRatio,boost=cur===0?1:.55;
+  for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<D){cx.strokeStyle=`rgba(90,160,255,${(1-d/D)*.22*boost})`;cx.lineWidth=devicePixelRatio;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  cx.fillStyle=`rgba(140,210,255,${.6*boost})`;for(const p of P){cx.beginPath();cx.arc(p.x,p.y,1.4*devicePixelRatio,0,7);cx.fill()}
+  if(!reduce)requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
