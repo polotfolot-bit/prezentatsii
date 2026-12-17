@@ -11,7 +11,7 @@
 :root{
   --bg:#1c1d1f; --ink:#ecebe7; --ink2:#bdbcb7; --mute:#8b8a85; --line:rgba(255,255,255,.09);
   --card:rgba(255,255,255,.035); --card-b:rgba(255,255,255,.08);
-  --acc:#ff7043;
+  --acc:#e5383b;
   --serif:"Playfair Display",Georgia,"Times New Roman",serif;
   --sans:"Golos Text","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",Consolas,monospace;
@@ -27,9 +27,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1))}
 
 /* the mirror line */
-.axis{position:absolute;left:799px;top:0;bottom:0;width:2px;z-index:3;pointer-events:none;
+.axis{position:absolute;left:799px;top:var(--at,0px);bottom:var(--ab,0px);width:2px;z-index:3;pointer-events:none;
   background:linear-gradient(180deg,transparent,#5d5e62 12%,#e9e9ea 30%,#6b6c70 50%,#f2f2f2 70%,#5d5e62 88%,transparent);
-  background-size:100% 220%;animation:shine 9s ease-in-out infinite alternate;transition:opacity 1.2s var(--inout)}
+  background-size:100% 220%;animation:shine 9s ease-in-out infinite alternate;transition:opacity 1.2s var(--inout),top 1.4s var(--inout),bottom 1.4s var(--inout)}
 @keyframes shine{to{background-position:0 100%}}
 body[data-axis="off"] .axis{opacity:0}
 
@@ -104,10 +104,10 @@ svg text{font-family:var(--sans)}
 .row svg{width:170px;height:100px;justify-self:center}
 .row .arr{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .row .pill{justify-self:end;font:500 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:99px;border:1px solid var(--card-b);color:var(--ink2)}
-.row.hot{border-color:rgba(255,112,67,.55);background:linear-gradient(90deg,rgba(255,112,67,.08),rgba(255,112,67,.02))}
+.row.hot{border-color:rgba(229,56,59,.55);background:linear-gradient(90deg,rgba(229,56,59,.08),rgba(229,56,59,.02))}
 .row.hot .name{color:var(--acc)}
 .row.hot .arr.b{stroke:var(--acc)}
-.row.hot .pill{background:var(--acc);border-color:var(--acc);color:#1c1d1f}
+.row.hot .pill{background:var(--acc);border-color:var(--acc);color:#fff}
 
 /* ---------- 4 · why ---------- */
 #s4 .top{text-align:center}
@@ -116,7 +116,7 @@ svg text{font-family:var(--sans)}
 #s4 .who svg{width:100%;height:270px}
 #s4 .who b{display:block;font:400 26px var(--serif);margin-top:10px}
 #s4 .who small{display:block;margin-top:8px;font:400 16px/1.45 var(--sans);color:var(--mute)}
-#s4 .who.hl{border-color:rgba(255,112,67,.6)}
+#s4 .who.hl{border-color:rgba(229,56,59,.6)}
 #s4 .vs{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:400 italic 28px var(--serif);color:var(--ink2)}
 #s4 .vs em{color:var(--acc)}
 
@@ -165,23 +165,23 @@ svg text{font-family:var(--sans)}
 #s8 .ans > div:first-child{text-align:right}
 #s8 .ans .fig{margin-bottom:16px}
 #s8 .ans b{display:block;font:400 64px/1.02 var(--serif);letter-spacing:-.02em}
-#s8 .ans p{margin-top:14px;font:400 19px/1.5 var(--sans);color:var(--ink2)}
+#s8 .ans p{margin-top:14px;font:400 20px/1.5 var(--sans);color:#d6d5d0}
 #s8 .facts{position:absolute;left:100px;right:100px;top:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-#s8 .fc{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;padding:16px}
+#s8 .fc{background:#242528;display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;padding:16px}
 #s8 .fc .ph{width:120px;height:120px;border-radius:14px}
-#s8 .fc p{font:400 17px/1.45 var(--sans);color:var(--ink2)}
+#s8 .fc p{font:400 18px/1.45 var(--sans);color:#e2e1dc}
 #s8 .fc p strong{color:var(--ink);font-weight:600}
 #s8 .final{position:absolute;left:100px;right:100px;bottom:108px;text-align:center;font:400 italic 36px/1.25 var(--serif)}
 #s8 .final em{color:var(--acc)}
 
 /* ui */
-#nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;
-  font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
+#nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:10px}
+#nav .btn,#fs .btn{opacity:.28;border-color:transparent;background:none;transition:opacity .5s,color .4s}
+#nav .btn:hover,#fs .btn:hover,.btn:focus-visible{opacity:1}
 .btn{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   border:1px solid var(--line);color:var(--ink);font:400 16px var(--sans);transition:border-color .4s,color .4s;background:rgba(255,255,255,.03)}
 .btn:hover{border-color:var(--acc);color:var(--acc)}
 .btn:focus-visible{outline:2px solid var(--acc)}
-#nav .num b{color:var(--ink);font-weight:500}
 #prog{position:fixed;left:0;bottom:0;height:2px;background:var(--acc);z-index:10;transition:width 1.4s var(--inout)}
 #fs{position:fixed;right:22px;bottom:22px;z-index:10}
 .notes{display:none}
@@ -247,8 +247,8 @@ svg text{font-family:var(--sans)}
         <path d="M190 300 V140" stroke="#ecebe7" stroke-width="5" stroke-linecap="round" class="r" style="--d:2"/>
         <path d="M172 162 L190 134 L208 162" stroke="#ecebe7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="r" style="--d:2"/>
         <text class="lbl r" style="--d:2" x="190" y="332" text-anchor="middle">предмет</text>
-        <path d="M470 300 V140" stroke="#ff7043" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 9" class="r" style="--d:7"/>
-        <path d="M452 162 L470 134 L488 162" stroke="#ff7043" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="r" style="--d:7"/>
+        <path d="M470 300 V140" stroke="#e5383b" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 9" class="r" style="--d:7"/>
+        <path d="M452 162 L470 134 L488 162" stroke="#e5383b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="r" style="--d:7"/>
         <text class="lbl acc r" style="--d:7" x="470" y="332" text-anchor="middle">уявне зображення</text>
         <path d="M190 372 H330 M330 372 H470" stroke="#8b8a85" stroke-width="1.2" class="r" style="--d:8"/>
         <text class="lbl r" style="--d:8" x="260" y="396" text-anchor="middle" font-size="15">d</text>
@@ -318,10 +318,10 @@ svg text{font-family:var(--sans)}
       <svg viewBox="0 0 300 270" fill="none">
         <circle cx="150" cy="62" r="30" fill="#ecebe7"/>
         <rect x="112" y="100" width="76" height="110" rx="30" fill="#ecebe7"/>
-        <path d="M188 120 L232 58" stroke="#ff7043" stroke-width="12" stroke-linecap="round"/>
+        <path d="M188 120 L232 58" stroke="#e5383b" stroke-width="12" stroke-linecap="round"/>
         <path d="M112 120 L92 200" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
         <path d="M134 210 V258 M166 210 V258" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
-        <text x="236" y="46" fill="#ff7043" font-size="15">права</text>
+        <text x="236" y="46" fill="#e5383b" font-size="15">права</text>
       </svg>
       <b>Ви</b><small>стоїте спиною до нас і піднімаєте праву руку</small>
     </div>
@@ -330,7 +330,7 @@ svg text{font-family:var(--sans)}
         <circle cx="150" cy="62" r="30" stroke="#ecebe7" stroke-width="3"/>
         <circle cx="139" cy="58" r="3.5" fill="#ecebe7"/><circle cx="161" cy="58" r="3.5" fill="#ecebe7"/>
         <rect x="112" y="100" width="76" height="110" rx="30" stroke="#ecebe7" stroke-width="3"/>
-        <path d="M188 120 L232 58" stroke="#ff7043" stroke-width="12" stroke-linecap="round"/>
+        <path d="M188 120 L232 58" stroke="#e5383b" stroke-width="12" stroke-linecap="round"/>
         <path d="M112 120 L92 200" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
         <path d="M134 210 V258 M166 210 V258" stroke="#ecebe7" stroke-width="12" stroke-linecap="round"/>
       </svg>
@@ -359,7 +359,7 @@ svg text{font-family:var(--sans)}
 </section>
 
 <!-- ============ 5 · PAPER ============ -->
-<section class="slide" id="s5" data-axis="on">
+<section class="slide" id="s5" data-axis="on" data-at="285" data-ab="110">
   <div class="head">
     <div class="fig r" style="--d:0"><b>04</b> · Досвід з аркушем</div>
     <h2 class="r" style="--d:1;margin-top:20px">Дзеркало показує, <em>як ми повернули</em> аркуш</h2>
@@ -403,8 +403,8 @@ svg text{font-family:var(--sans)}
         <rect x="382" y="122" width="120" height="56" rx="26" stroke="#ecebe7" stroke-width="3"/>
         <path d="M502 140 H562 M502 160 H562" stroke="#ecebe7" stroke-width="11" stroke-linecap="round"/>
         <text x="460" y="226" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#8b8a85">ВІДОБРАЖЕННЯ</text>
-        <text x="352" y="100" text-anchor="middle" font-size="16" fill="#ff7043">голова тут, а не праворуч</text>
-        <path d="M352 108 V122" stroke="#ff7043" stroke-width="2"/>
+        <text x="336" y="84" font-size="16" fill="#e5383b">голова з того ж боку</text>
+        <path d="M352 94 V120 M346 113 L352 121 L358 113" stroke="#e5383b" stroke-width="2" fill="none"/>
       </svg>
     </div>
   </div>
@@ -431,10 +431,10 @@ svg text{font-family:var(--sans)}
         <svg viewBox="0 0 260 260" width="250" height="250" fill="none">
           <text x="130" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#8b8a85">НА КАПОТІ</text>
           <rect x="20" y="70" width="220" height="64" rx="10" fill="#ecebe7"/>
-          <text x="130" y="113" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="30" fill="#e8501f" transform="translate(260 0) scale(-1 1)">AMBULANCE</text>
+          <text x="130" y="113" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="30" fill="#e5383b" transform="translate(260 0) scale(-1 1)">AMBULANCE</text>
           <rect x="58" y="168" width="144" height="56" rx="26" fill="#0f1011" stroke="#4a4b4f"/>
           <rect x="64" y="174" width="132" height="44" rx="21" fill="#3a3b3f"/>
-          <text x="130" y="203" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="18" fill="#ff7043">AMBULANCE</text>
+          <text x="130" y="203" text-anchor="middle" font-family="Golos Text,Segoe UI,sans-serif" font-weight="600" font-size="18" fill="#e5383b">AMBULANCE</text>
           <text x="130" y="248" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#8b8a85">У ДЗЕРКАЛІ ВОДІЯ</text>
         </svg></div>
       <div class="tx"><span class="fig">Рис. 3</span><b>Напис на швидкій</b><p>Пишуть дзеркально, щоб водій попереду прочитав його в дзеркалі заднього виду.</p></div></div>
@@ -445,7 +445,7 @@ svg text{font-family:var(--sans)}
     <div class="it card r" style="--d:6"><div class="corner">
         <svg viewBox="0 0 260 260" width="230" height="230" fill="none">
           <path d="M40 40 L130 130 L220 40" stroke="#9a9b9f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="draw" style="--len:400;--d:6" d="M70 230 L70 70 L190 70 L190 230" stroke="#ff7043" stroke-width="2.4"/>
+          <path class="draw" style="--len:400;--d:6" d="M70 230 L70 70 L190 70 L190 230" stroke="#e5383b" stroke-width="2.4"/>
           <text x="130" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#8b8a85">90°</text>
           <circle cx="130" cy="210" r="16" fill="#ecebe7"/>
         </svg></div>
@@ -461,7 +461,7 @@ svg text{font-family:var(--sans)}
 </section>
 
 <!-- ============ 8 · ANSWER ============ -->
-<section class="slide" id="s8" data-axis="on">
+<section class="slide" id="s8" data-axis="on" data-at="80" data-ab="540">
   <div class="ans">
     <div class="r from-l" style="--d:1"><div class="fig">Закон фізики</div><b>Перед ⇄ зад</b><p>Дзеркало перевертає лише напрямок, перпендикулярний до скла.</p></div>
     <div class="r from-r" style="--d:3"><div class="fig">Ілюзія</div><b><span class="mirror">Ліво</span> ⇄ право</b><p>Це ми порівнюємо відображення з людиною, яка обернулася.</p></div>
@@ -485,7 +485,6 @@ svg text{font-family:var(--sans)}
 <div id="prog"></div>
 <div id="nav">
   <button class="btn" id="bPrev" aria-label="Попередній слайд">←</button>
-  <div class="num"><b id="cur">01</b> / 08</div>
   <button class="btn" id="bNext" aria-label="Наступний слайд">→</button>
 </div>
 <div id="fs"><button class="btn" id="bFs" title="На весь екран (F)" aria-label="На весь екран">⤢</button></div>
@@ -502,7 +501,7 @@ function go(n,fromEnd){
   slides.forEach((s,i)=>s.classList.toggle('active',i===n));
   cur=n; step=fromEnd?steps(slides[n]):0; paint();
   document.body.dataset.axis=slides[n].dataset.axis;
-  document.getElementById('cur').textContent=String(n+1).padStart(2,'0');
+  const ax=document.querySelector('.axis').style;ax.setProperty('--at',(slides[n].dataset.at||0)+'px');ax.setProperty('--ab',(slides[n].dataset.ab||0)+'px');
   document.getElementById('prog').style.width=((n+1)/slides.length*100)+'%';
   history.replaceState(null,'','#'+(n+1));
 }
