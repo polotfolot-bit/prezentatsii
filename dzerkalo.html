@@ -72,12 +72,14 @@ svg text{font-family:var(--sans)}
 #s1 .up.l{right:830px}#s1 .up.rr{left:830px}
 #s1 .t{position:absolute;left:100px;right:100px;bottom:110px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end}
 #s1 h1{grid-column:1;text-align:right}
-#s1 .sub{grid-column:2;padding-bottom:12px}
-#s1 .sub p{font:400 italic 30px/1.25 var(--serif);color:var(--ink2)}
-#s1 .sub .fig{margin-top:22px}
+#s1 .sub{grid-column:2}
+#s1 .sub p{font:400 italic 76px/1.04 var(--serif);letter-spacing:-.02em;color:var(--ink2)}
+#s1 .sub .fig{margin-bottom:22px}
 
 /* ---------- 2 · law ---------- */
-#s2 .head{display:flex;justify-content:space-between;align-items:flex-end}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:120px;align-items:end}
+.split > div:first-child{text-align:right}
+.split .lead{max-width:none;font:400 italic 36px/1.22 var(--serif);color:var(--ink2);padding-bottom:6px}
 #s2 .figs{position:absolute;left:100px;right:100px;top:300px;bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
 #s2 .f{position:relative;padding:26px 30px}
 #s2 .f svg{width:100%;height:410px}
@@ -91,8 +93,6 @@ svg text{font-family:var(--sans)}
 .big{font:400 italic 34px var(--serif);fill:var(--ink)}
 
 /* ---------- 3 · axes (rows across the mirror) ---------- */
-#s3 .head{display:flex;justify-content:space-between;align-items:flex-end}
-#s3 .head .lead{max-width:440px;text-align:right}
 #s3 .sides{position:absolute;left:100px;right:100px;top:292px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
 #s3 .sides div{font:500 13px var(--mono);letter-spacing:.12em;color:var(--mute)}
 #s3 .sides div:first-child{text-align:right;padding-right:60px}
@@ -111,13 +111,13 @@ svg text{font-family:var(--sans)}
 
 /* ---------- 4 · why ---------- */
 #s4 .top{text-align:center}
-#s4 .trio{position:absolute;left:100px;right:100px;top:290px;height:430px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+#s4 .trio{position:absolute;left:100px;right:100px;top:262px;bottom:150px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
 #s4 .who{position:relative;padding:26px 24px;text-align:center}
-#s4 .who svg{width:100%;height:270px}
-#s4 .who b{display:block;font:400 26px var(--serif);margin-top:10px}
-#s4 .who small{display:block;margin-top:8px;font:400 16px/1.45 var(--sans);color:var(--mute)}
+#s4 .who svg{width:100%;height:340px}
+#s4 .who b{display:block;font:400 32px var(--serif);margin-top:8px}
+#s4 .who small{display:block;margin-top:8px;font:400 19px/1.45 var(--sans);color:var(--ink2)}
 #s4 .who.hl{border-color:rgba(229,56,59,.6)}
-#s4 .vs{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:400 italic 28px var(--serif);color:var(--ink2)}
+#s4 .vs{position:absolute;left:0;right:0;bottom:84px;text-align:center;font:400 italic 32px var(--serif);color:var(--ink2)}
 #s4 .vs em{color:var(--acc)}
 
 /* ---------- 5 · paper ---------- */
@@ -149,8 +149,6 @@ svg text{font-family:var(--sans)}
 #s6 .lake .cap p{margin-top:10px;font:400 17px/1.5 var(--sans);color:var(--ink2)}
 
 /* ---------- 7 · everyday ---------- */
-#s7 .head{display:flex;justify-content:space-between;align-items:flex-end}
-#s7 .head .lead{max-width:430px;text-align:right}
 #s7 .strip{position:absolute;left:100px;right:100px;top:290px;bottom:80px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 #s7 .it{display:flex;flex-direction:column;overflow:hidden;padding:0}
 #s7 .it .ph,#s7 .corner{height:300px}
@@ -198,10 +196,10 @@ svg text{font-family:var(--sans)}
   <div class="word l r from-l px" style="--d:1;--k:-10">ПРАВО</div>
   <div class="word rr r from-r px" style="--d:4;--k:10"><span>ПРАВО</span></div>
   <div class="t">
-    <h1 class="r" style="--d:6">Чому дзеркало міняє право і ліво, а <em>верх і низ</em> — ні?</h1>
+    <h1 class="r" style="--d:6">Чому дзеркало<br>міняє право і ліво,<br>а <em>верх і низ</em> — ні?</h1>
     <div class="sub r" style="--d:8">
-      <p>Оптична ілюзія<br>чи закон фізики</p>
       <div class="fig">Фізика · Доповідь</div>
+      <p>Оптична ілюзія<br>чи закон<br>фізики</p>
     </div>
   </div>
   <aside class="notes">
@@ -213,12 +211,12 @@ svg text{font-family:var(--sans)}
 
 <!-- ============ 2 · LAW ============ -->
 <section class="slide" id="s2" data-axis="off">
-  <div class="head">
+  <div class="head split">
     <div>
       <div class="fig r" style="--d:0"><b>01</b> · Як працює дзеркало</div>
       <h2 class="r" style="--d:1;margin-top:20px">Кут падіння <em>дорівнює</em><br>куту відбиття</h2>
     </div>
-    <p class="lead r" style="--d:2;max-width:420px">Зображення в дзеркалі — уявне. Воно «стоїть» за склом на тій самій відстані, що й предмет перед ним.</p>
+    <p class="lead r" style="--d:2">Зображення в дзеркалі — уявне. Воно «стоїть» за склом на тій самій відстані, що й предмет перед ним.</p>
   </div>
   <div class="figs">
     <div class="f card r" style="--d:3">
@@ -269,7 +267,7 @@ svg text{font-family:var(--sans)}
 
 <!-- ============ 3 · AXES ============ -->
 <section class="slide" id="s3" data-axis="on">
-  <div class="head">
+  <div class="head split">
     <div>
       <div class="fig r" style="--d:0"><b>02</b> · Що змінюється насправді</div>
       <h2 class="r" style="--d:1;margin-top:20px">Дзеркало перевертає<br><em>перед і зад</em></h2>
@@ -419,7 +417,7 @@ svg text{font-family:var(--sans)}
 
 <!-- ============ 7 · EVERYDAY ============ -->
 <section class="slide" id="s7" data-axis="off">
-  <div class="head">
+  <div class="head split">
     <div>
       <div class="fig r" style="--d:0"><b>06</b> · У житті</div>
       <h2 class="r" style="--d:1;margin-top:20px">Де це <em>помітно</em> щодня</h2>
@@ -440,7 +438,7 @@ svg text{font-family:var(--sans)}
       <div class="tx"><span class="fig">Рис. 3</span><b>Напис на швидкій</b><p>Пишуть дзеркально, щоб водій попереду прочитав його в дзеркалі заднього виду.</p></div></div>
     <div class="it card r" style="--d:4"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Rear-view_mirror.jpg/960px-Rear-view_mirror.jpg" alt="Дзеркало заднього виду" onerror="this.parentNode.classList.add('noimg')"></div>
       <div class="tx"><span class="fig">Рис. 4</span><b>Дзеркало заднього виду</b><p>Водій бачить, що позаду, не обертаючись. Праве в ньому — справа.</p></div></div>
-    <div class="it card r" style="--d:5"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/-selfie_%2815076638504%29.jpg/960px--selfie_%2815076638504%29.jpg" alt="Селфі" onerror="this.parentNode.classList.add('noimg')"></div>
+    <div class="it card r" style="--d:5"><div class="ph"><img src="https://live.staticflickr.com/65535/54565743932_c3d3c21928_c.jpg" alt="Дівчина робить селфі на смартфон" style="object-position:50% 30%" onerror="this.parentNode.classList.add('noimg')"></div>
       <div class="tx"><span class="fig">Рис. 5</span><b>Селфі-камера</b><p>Під час зйомки показує вас дзеркально, а на фото — так, як бачать інші.</p></div></div>
     <div class="it card r" style="--d:6"><div class="corner">
         <svg viewBox="0 0 260 260" width="230" height="230" fill="none">
@@ -521,6 +519,6 @@ addEventListener('pointermove',e=>{const r=document.documentElement.style;
   r.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))});
 go((parseInt(location.hash.slice(1))||1)-1);
 </script>
-<!-- Фото: Wikimedia Commons — Moraine Lake (Gorgo, PD); Rear-view mirror (Dco, PD); -selfie (Hubert Figuière, CC BY-SA 2.0); Vitruvian Man (Leonardo da Vinci, фото Luc Viatour, PD); Pair of gloves MET DP151920 (CC0); Mint leaves (Kham Tran, CC BY 3.0). -->
+<!-- Фото: Wikimedia Commons — Moraine Lake (Gorgo, PD); Rear-view mirror (Dco, PD); Young woman taking a selfie (nenadstojkovicart, Flickr, CC BY 2.0); Vitruvian Man (Leonardo da Vinci, фото Luc Viatour, PD); Pair of gloves MET DP151920 (CC0); Mint leaves (Kham Tran, CC BY 3.0). -->
 </body>
 </html>
